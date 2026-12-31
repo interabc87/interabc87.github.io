@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>문양 시뮬레이터 · 용용민용 리니지M 모든정보</title>
+<style>
+/*
+  이 화면이 폰 밖에서 무엇일까?
+  1) 리니지M 고대 흑요석 제단과 금빛 각인 원판 (어두운 석판, 30칸 룬 구슬, 문양별 속성 빛)
+  2) 양피지 마법 주문서 (밝은 크림 종이, 먹선 원형진, 밀랍 인장)
+  3) 황동 주사위판·아케이드 룰렛 (따뜻한 호박색 조명, 금속 다이얼)
+  → 리니지M 문양 각인 느낌을 가장 잘 살리는 1번 '흑요석 제단과 금빛 각인 원판'을 택한다.
+  배경은 깊은 흑요석(#0a0d14), 표면은 얇은 금테를 두른 암석 패널(#121723), 강조는 황금(#e6be72),
+  문양별 속성 색(물 시안, 불 주황, 대지 연두, 바람 청록, 암흑 보라, 빛 황금, 죽음 진홍)이 중앙 원판을 비춘다.
+*/
+:root {
+  --bg: #0a0d14;
+  --panel: #111622;
+  --panel2: #171d2c;
+  --line: rgba(230, 190, 114, 0.22);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --text: #eef1f7;
+  --muted: #98a2b3;
+  --gold: #e6be72;
+  --gold-dim: #b48c45;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+  --danger: #f43f5e;
+  --ok: #34d399;
+  --p1: #cbd5e1;
+  --p2: #38bdf8;
+  --p3: #f87171;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(230,190,114,0.09), transparent 60%),
+    radial-gradient(circle at 15% 80%, rgba(56,189,248,0.05), transparent 45%);
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 12px 16px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(25,31,46,0.92), rgba(15,19,30,0.92));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--gold);
+  letter-spacing: -0.01em;
+}
+.brand-gem {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+  background: radial-gradient(circle, rgba(230,190,114,0.35), transparent);
+}
+.brand-gem svg { transform: rotate(-45deg); width: 14px; height: 14px; }
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.point-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(230,190,114,0.1);
+  border: 1px solid rgba(230,190,114,0.35);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.top-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.top-btn:active { transform: scale(0.96); }
+.top-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(230,190,114,0.12); }
+
+/* Symbol tabs */
+.sym-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 1px 8px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.sym-tabs::-webkit-scrollbar { display: none; }
+.sym-tab {
+  flex: 1 0 auto;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+.sym-tab .sub { font-size: 10px; opacity: 0.78; font-variant-numeric: tabular-nums; }
+.sym-tab.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.12));
+  box-shadow: 0 0 14px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+/* Main grid */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 920px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.85fr);
+    align-items: start;
+  }
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(20,25,38,0.96), rgba(14,18,28,0.98));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+  min-width: 0;
+}
+.card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.card-title span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Altar Stage */
+.stage-card {
+  position: relative;
+  overflow: hidden;
+  padding: 12px;
+  background:
+    radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 56%),
+    linear-gradient(180deg, #0f1420 0%, #090c13 100%);
+}
+.stage-card.flash-1 { animation: flash1 0.45s ease; }
+.stage-card.flash-2 { animation: flash2 0.6s ease; }
+.stage-card.flash-3 { animation: flash3 0.78s ease; }
+@keyframes flash1 {
+  0% { box-shadow: inset 0 0 0 rgba(255,255,255,0); }
+  25% { box-shadow: inset 0 0 55px rgba(203,213,225,0.45); }
+  100% { box-shadow: inset 0 0 0 rgba(255,255,255,0); }
+}
+@keyframes flash2 {
+  0% { box-shadow: inset 0 0 0 rgba(56,189,248,0); transform: scale(1); }
+  20% { box-shadow: inset 0 0 90px rgba(56,189,248,0.65); transform: scale(1.006); }
+  100% { box-shadow: inset 0 0 0 rgba(56,189,248,0); transform: scale(1); }
+}
+@keyframes flash3 {
+  0% { box-shadow: inset 0 0 0 rgba(244,63,94,0); transform: translateX(0); }
+  12% { box-shadow: inset 0 0 130px rgba(248,113,113,0.85); transform: translateX(-4px); }
+  24% { transform: translateX(4px); }
+  36% { transform: translateX(-3px); }
+  48% { transform: translateX(2px); }
+  100% { box-shadow: inset 0 0 0 rgba(244,63,94,0); transform: translateX(0); }
+}
+
+.stage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.hud-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hud-box {
+  background: rgba(10, 13, 20, 0.72);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  padding: 5px 9px;
+  min-width: 78px;
+}
+.hud-box .k { font-size: 10px; color: var(--muted); }
+.hud-box .v { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 1px; }
+.hud-box .v.gold { color: var(--gold); }
+
+.stage-actions-mini {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mini-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: rgba(23,29,44,0.88);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mini-btn:active { transform: scale(0.96); }
+.mini-btn.pinned { border-color: var(--accent); color: var(--accent); }
+.mini-btn.sure3 { border-color: #f87171; color: #fecaca; background: rgba(244,63,94,0.22); }
+
+/* Center dial + bonuses */
+.stage-mid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: center;
+}
+@media (min-width: 600px) {
+  .stage-mid { grid-template-columns: minmax(260px, 1.15fr) minmax(190px, 0.85fr); }
+}
+
+.dial-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dial-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dial-center-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+.dial-name {
+  font-family: "Hahmlet", serif;
+  font-size: 13px;
+  color: rgba(255,255,255,0.82);
+  margin-top: 52px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+.dial-step {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+}
+.dial-step small { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.delta-pop {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  font-size: 38px;
+  font-weight: 900;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 0 18px rgba(0,0,0,0.95);
+  z-index: 5;
+}
+.delta-pop.show { animation: popUp 0.9s cubic-bezier(.16,1,.3,1) forwards; }
+.delta-pop.d1 { color: #e2e8f0; }
+.delta-pop.d2 { color: #38bdf8; text-shadow: 0 0 22px rgba(56,189,248,0.85); }
+.delta-pop.d3 { color: #fca5a5; text-shadow: 0 0 26px rgba(244,63,94,0.95); }
+@keyframes popUp {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -55%) scale(1.18); }
+  75% { opacity: 1; transform: translate(-50%, -72%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -92%) scale(0.95); }
+}
+
+.bonus-panel {
+  background: rgba(10,13,20,0.68);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 10px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+.bonus-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.bonus-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.bonus-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  color: #cbd5e1;
+}
+.bonus-row.active {
+  background: rgba(230,190,114,0.1);
+  color: #fff;
+}
+.bonus-row .val { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.abs-box {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(230,190,114,0.25);
+}
+.abs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 5px;
+  font-size: 11.5px;
+}
+.abs-row.unlocked { border-color: rgba(230,190,114,0.5); background: rgba(230,190,114,0.1); }
+.abs-row .btxt { color: #e2e8f0; line-height: 1.3; }
+.abs-btn {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--gold);
+  background: rgba(230,190,114,0.16);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.abs-btn:disabled { opacity: 0.4; border-color: var(--line-soft); color: var(--muted); background: transparent; cursor: default; }
+
+/* Probability bars */
+.prob-bar-wrap {
+  margin: 12px 0 10px;
+  padding: 10px;
+  background: rgba(10,13,20,0.75);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.prob-bar-wrap.sure3-on {
+  border-color: rgba(248,113,113,0.75);
+  box-shadow: 0 0 16px rgba(244,63,94,0.28);
+}
+.prob-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.p-item .p-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.p-item .p-lbl { font-weight: 800; font-size: 12px; }
+.p-item.p1 .p-lbl { color: var(--p1); }
+.p-item.p2 .p-lbl { color: var(--p2); }
+.p-item.p3 .p-lbl { color: var(--p3); }
+.p-item .p-val { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; }
+.p-item .p-rng { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.p-track {
+  height: 7px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.p-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.p-item.p1 .p-fill { background: linear-gradient(90deg, #94a3b8, #e2e8f0); }
+.p-item.p2 .p-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.p-item.p3 .p-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+/* Primary Controls */
+.action-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 560px) {
+  .action-bar { grid-template-columns: 1.05fr 1.15fr 1.15fr 0.95fr; }
+}
+.act-btn {
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.act-btn:active:not(:disabled) { transform: scale(0.96); }
+.act-btn:disabled { opacity: 0.38; cursor: default; }
+.act-btn .cost { font-size: 11px; font-weight: 700; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.btn-prob {
+  background: linear-gradient(180deg, #273248, #192030);
+  color: #e2e8f0;
+  border-color: rgba(148,163,184,0.45);
+}
+.btn-e5 {
+  background: linear-gradient(180deg, #9a6523, #6d4414);
+  color: #fff6df;
+  border-color: #eab308;
+}
+.btn-e1 {
+  background: linear-gradient(180deg, #b83b2c, #7f2117);
+  color: #fff0ed;
+  border-color: #f87171;
+}
+.btn-reset {
+  background: linear-gradient(180deg, #262b38, #171b25);
+  color: #cbd5e1;
+  border-color: rgba(255,255,255,0.18);
+}
+
+/* Result log line */
+.log-strip {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(10,13,20,0.7);
+  border: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+.log-strip strong { color: var(--gold); }
+
+/* Right panel controls */
+.side-stack { display: flex; flex-direction: column; gap: 12px; }
+.seg-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seg-btn.active {
+  border-color: var(--gold);
+  background: rgba(230,190,114,0.15);
+  color: var(--gold);
+}
+.auto-run-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid #60a5fa;
+  background: linear-gradient(180deg, #2563eb, #1d4ed8);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.auto-run-btn:active:not(:disabled) { transform: scale(0.98); }
+.auto-run-btn:disabled { opacity: 0.5; cursor: default; }
+
+.helper {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.num-in {
+  flex: 1 1 120px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: #0c1019;
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.sub-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sub-btn.active { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.12); }
+
+.stat-line {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.28);
+}
+
+/* Status table */
+.tbl-wrap { overflow-x: auto; min-width: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  text-align: left;
+  padding: 6px 5px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+td {
+  padding: 8px 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  white-space: nowrap;
+}
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: rgba(255,255,255,0.04); }
+tbody tr.cur { background: rgba(230,190,114,0.12); }
+.sym-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+/* Sound & Test */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.slider-row input[type="range"] { flex: 1; accent-color: var(--gold); }
+.test-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.test-btn {
+  min-height: 42px;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel2);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.test-btn.warn { border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+/* Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,7,12,0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: #121723;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.modal h3 { margin: 0 0 10px; color: var(--gold); font-size: 16px; }
+.modal p, .modal li { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
+.modal ul { padding-left: 18px; margin: 6px 0; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+/* Forecast result */
+.fc-box {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.34);
+  border: 1px solid rgba(230,190,114,0.2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.fc-big { font-size: 19px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; font-size: 11.5px; color: #cbd5e1; }
+.fc-cell { background: rgba(255,255,255,0.04); padding: 6px 8px; border-radius: 7px; }
+.fc-cell b { display: block; color: var(--text); font-size: 12.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="app">
+  <a href="../" style="display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;padding:6px 11px 6px 9px;border:1px solid rgba(230,190,114,.3);border-radius:9px;background:rgba(17,22,34,.82);color:#e6be72;font-size:12.5px;font-weight:600;line-height:1.25;text-decoration:none;">← 홈으로</a>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L19 12L12 22L5 12Z"/></svg></span>
+      문양 시뮬레이터
+    </div>
+    <div class="top-right">
+      <div class="point-pill" id="topPoints">30,000,000</div>
+      <button class="top-btn" id="btnSpeedTop" type="button">1배</button>
+      <button class="top-btn" id="btnSoundTop" type="button">소리 ON</button>
+      <button class="top-btn" id="btnHelp" type="button">사용법</button>
+    </div>
+  </div>
+
+  <div class="sym-tabs" id="symTabs"></div>
+
+  <div class="layout">
+    <!-- Left: Main Altar -->
+    <div class="card stage-card" id="stageCard">
+      <div class="stage-top">
+        <div class="hud-stats">
+          <div class="hud-box"><div class="k">이번 판 투자</div><div class="v gold" id="hudInvest">0</div></div>
+          <div class="hud-box"><div class="k">풀까지 남은</div><div class="v" id="hudRemain">336,262</div></div>
+          <div class="hud-box"><div class="k">강화 횟수</div><div class="v" id="hudCount">0 / 20</div></div>
+          <div class="hud-box"><div class="k">초기화</div><div class="v" id="hudReset">0회</div></div>
+        </div>
+        <div class="stage-actions-mini">
+          <button class="mini-btn" id="btnPin" type="button">내 상태 저장</button>
+          <button class="mini-btn" id="btnLoadPin" type="button">불러오기</button>
+          <button class="mini-btn" id="btnSure3" type="button">+3 확정</button>
+        </div>
+      </div>
+
+      <div class="stage-mid">
+        <div class="dial-wrap">
+          <svg class="dial-svg" id="dialSvg" viewBox="0 0 340 340"></svg>
+          <div class="dial-center-label">
+            <div class="dial-name" id="dialName">에바의 문양</div>
+            <div class="dial-step" id="dialStep">0 <small>/ 30</small></div>
+          </div>
+          <div class="delta-pop" id="deltaPop"></div>
+        </div>
+
+        <div class="bonus-panel">
+          <div class="bonus-head">
+            <span id="bonusTitle">적용 옵션</span>
+            <span id="bonusRoman">-</span>
+          </div>
+          <div class="bonus-summary" id="bonusSummary"></div>
+          <div class="abs-box" id="absBox"></div>
+        </div>
+      </div>
+
+      <div class="prob-bar-wrap" id="probWrap">
+        <div class="prob-grid" id="probGrid"></div>
+      </div>
+
+      <div class="action-bar">
+        <button class="act-btn btn-prob" id="btnProbChange" type="button">
+          <span>확률 변경</span>
+          <span class="cost" id="costProb">1 포인트</span>
+        </button>
+        <button class="act-btn btn-e5" id="btnEnchant5" type="button">
+          <span>문양 강화 5회</span>
+          <span class="cost" id="costE5">620</span>
+        </button>
+        <button class="act-btn btn-e1" id="btnEnchant1" type="button">
+          <span>문양 강화</span>
+          <span class="cost" id="costE1">20</span>
+        </button>
+        <button class="act-btn btn-reset" id="btnResetOne" type="button">
+          <span>강화 초기화</span>
+          <span class="cost">1,200 다이아</span>
+        </button>
+      </div>
+
+      <div class="log-strip" id="logStrip">
+        <span>문양을 선택하고 강화를 시작해 봐!</span>
+        <span id="logHint"></span>
+      </div>
+    </div>
+
+    <!-- Right: Side Controls -->
+    <div class="side-stack">
+      <div class="card">
+        <h2 class="card-title">연출 속도 <span>강화 연출 전체 적용</span></h2>
+        <div class="seg-row" id="speedRow">
+          <button class="seg-btn active" data-speed="1" type="button">1배</button>
+          <button class="seg-btn" data-speed="2" type="button">2배</button>
+          <button class="seg-btn" data-speed="3" type="button">3배</button>
+          <button class="seg-btn" data-speed="5" type="button">5배</button>
+        </div>
+
+        <h2 class="card-title" style="margin-top:14px;">자동 풀 방식</h2>
+        <div class="seg-row" id="autoModeRow">
+          <button class="seg-btn active" data-mode="5only" type="button">5회만</button>
+          <button class="seg-btn" data-mode="5then1" type="button">첫 5회 → 1회+변경</button>
+          <button class="seg-btn" data-mode="1only" type="button">1회+변경만</button>
+        </div>
+        <button class="auto-run-btn" id="btnAutoFull" type="button">⚡ 자동 풀 (30칸)</button>
+        <p class="helper">
+          지금 문양을 30칸이 될 때까지 실제 확률로 굴린 뒤, 성공한 판을 연출로 보여 줘.
+          마지막 판의 강화 포인트 + 모든 판의 확률 변경 포인트를 차감해.
+          (내 상태를 저장해 두면 그 상태에서 시작하고, 확률 변경은 (+2 최소 초과분)+3×(+3 최소 초과분) ≥ 6%p일 때 멈춰!)
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">축복 포인트 <span>문양 강화 재화</span></h2>
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <div style="font-size:24px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;" id="ptsDisplay">30,000,000</div>
+          <span style="font-size:12px;color:var(--muted);">보유</span>
+        </div>
+        <div class="input-row">
+          <input class="num-in" id="ptsInput" type="number" min="0" value="30000000">
+          <button class="sub-btn" id="btnSetPts" type="button">보유량 설정</button>
+          <button class="sub-btn" id="btnUnlimited" type="button">무제한</button>
+        </div>
+        <div class="stat-line" id="totalStats">
+          강화에 쓴 포인트: 0 · 확률 변경: 0회 · 초기화: 0회 (다이아 0) · 축복의 열쇠: 0개
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">풀 문양 예상 <span id="fcLabel">에바 · 처음부터</span></h2>
+        <div class="seg-row" id="fcBaseRow">
+          <button class="seg-btn active" data-base="zero" type="button">처음부터</button>
+          <button class="seg-btn" data-base="cur" type="button">지금 상태에서</button>
+        </div>
+        <div class="input-row">
+          <span style="font-size:12px;color:var(--muted);">변경 비용</span>
+          <input class="num-in" id="fcChangeCost" type="number" min="0" value="1" style="max-width:90px;">
+          <button class="sub-btn" id="btnCalcFc" type="button">다시 계산</button>
+        </div>
+        <div class="fc-box" id="fcResult">계산 준비 중...</div>
+        <p class="helper">
+          한 판 = 20회 강화. 지금 확률표로 10,000판을 빠르게 굴려서 계산한 예상치야.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">문양 현황 <span>누르면 그 문양으로</span></h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>문양</th><th>칸</th><th>강화</th><th>투자</th><th>초기화</th><th>절대</th></tr>
+            </thead>
+            <tbody id="statusTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">사운드</h2>
+        <div class="slider-row">
+          <button class="sub-btn active" id="btnSoundToggle" type="button">켜짐</button>
+          <input id="volSlider" type="range" min="0" max="100" value="30">
+          <span id="volLabel" style="font-size:12px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">30%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">테스트 · 초기화</h2>
+        <div class="test-btns">
+          <button class="test-btn" id="btnTest30" type="button">지금 문양 30단계 완성 상태로</button>
+          <button class="test-btn" id="btnTestSure3" type="button">다음 강화 +3 확정 상태로</button>
+          <button class="test-btn warn" id="btnResetAll" type="button">모든 문양·기록 처음으로</button>
+        </div>
+        <p class="helper">30단계로 바꾸면 절대 옵션(자물쇠 1~5단계)을 바로 시험해 볼 수 있어.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal-bg" id="helpModal">
+  <div class="modal">
+    <h3>문양 시뮬레이터 사용법</h3>
+    <ul>
+      <li><b>7종 문양</b> 탭을 눌러 에바·파아그리오·마프르·사이하·그랑카인·아인하사드·실렌을 전환해.</li>
+      <li><b>강화</b>: 총 20회까지 할 수 있고 30칸이 풀 문양이야. 각 강화는 +1 / +2 / +3 중 하나가 떠.</li>
+      <li><b>확률 변경</b>: 현재 단계의 최소~최대 범위 안에서 +2/+3 확률을 다시 굴려(1 포인트).</li>
+      <li><b>자동 풀 (30칸)</b>: 5회만 / 첫 5회→1회+변경 / 1회+변경만 3가지 전략으로 실제 확률 시뮬레이션을 돌려 줘.</li>
+      <li><b>절대 옵션</b>: 30칸 완성 후 1~5등급을 차례대로 시험할 수 있어.</li>
+      <li><b>내 상태 저장</b>: 지금 단계/횟수를 저장해 두고 실패하면 그대로 다시 불러올 수 있어.</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="sub-btn active" id="btnCloseHelp" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal (alert/confirm 대체) -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">확인</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="sub-btn" id="confirmCancel" type="button">취소</button>
+      <button class="sub-btn active" id="confirmOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== Game Data (리니지M 문양 7종 공개 수치) ===== */
+const PROB_TABLE = {
+  0:{p2:[320000,340000,10000],p3:[35000,55000,10000]},
+  1:{p2:[300000,320000,10000],p3:[35000,55000,10000]},
+  2:{p2:[280000,300000,10000],p3:[35000,55000,10000]},
+  3:{p2:[260000,280000,10000],p3:[35000,55000,10000]},
+  4:{p2:[240000,260000,10000],p3:[35000,55000,10000]},
+  5:{p2:[220000,240000,10000],p3:[35000,55000,10000]},
+  6:{p2:[200000,220000,10000],p3:[35000,55000,10000]},
+  7:{p2:[180000,200000,10000],p3:[35000,55000,10000]},
+  8:{p2:[160000,180000,10000],p3:[25000,45000,10000]},
+  9:{p2:[140000,160000,10000],p3:[25000,45000,10000]},
+  10:{p2:[120000,140000,10000],p3:[25000,45000,10000]},
+  11:{p2:[100000,120000,10000],p3:[25000,45000,10000]},
+  12:{p2:[90000,110000,10000],p3:[25000,45000,10000]},
+  13:{p2:[80000,100000,10000],p3:[25000,45000,10000]},
+  14:{p2:[70000,90000,10000],p3:[25000,45000,10000]},
+  15:{p2:[70000,90000,10000],p3:[25000,45000,10000]},
+  16:{p2:[70000,90000,10000],p3:[25000,45000,10000]},
+  17:{p2:[70000,90000,10000],p3:[15000,35000,10000]},
+  18:{p2:[70000,90000,10000],p3:[15000,35000,10000]},
+  19:{p2:[70000,90000,10000],p3:[15000,35000,10000]},
+  20:{p2:[70000,90000,10000],p3:[15000,35000,10000]},
+  21:{p2:[60000,80000,10000],p3:[5000,25000,10000]},
+  22:{p2:[60000,80000,10000],p3:[5000,25000,10000]},
+  23:{p2:[60000,80000,10000],p3:[5000,25000,10000]},
+  24:{p2:[40000,60000,10000],p3:[5000,25000,10000]},
+  25:{p2:[20000,40000,10000],p3:[5000,15000,10000]},
+  26:{p2:[10000,30000,10000],p3:[5000,15000,10000]},
+  27:{p2:[10000,20000,0],p3:[4000,5000,0]},
+  28:{p2:[5000,10000,0],p3:[0,0,0]},
+  29:{p2:[0,0,0],p3:[0,0,0]}
+};
+
+const ROMAN = {
+  0:"",1:"",2:"",3:"I",4:"I",5:"I",6:"II",7:"II",8:"II",9:"III",10:"III",11:"III",
+  12:"IV",13:"IV",14:"IV",15:"V",16:"V",17:"V",18:"VI",19:"VI",20:"VI",
+  21:"VII",22:"VII",23:"VII",24:"VIII",25:"VIII",26:"VIII",27:"IX",28:"IX",29:"IX",30:"X"
+};
+
+const COST_STD = [20,40,80,160,320,640,1280,2560,5120,9216,13824,19354,25161,28936,31830,34695,37471,40094,42099,43362];
+const COST_MID = [30,60,120,240,480,960,1920,3840,7680,13824,20736,29031,37741,43403,47744,52041,56205,60140,63147,65042];
+const COST_HI  = [45,90,180,360,720,1440,2880,5760,11520,20736,31104,43547,56612,65105,71616,78062,84308,90210,94721,97563];
+
+const ABS_STD = (b1,b2,b3,b4,b5) => [
+  {g:1,cost:3600,key:40,prob:0.1,bonus:b1},
+  {g:2,cost:6000,key:66,prob:0.1,bonus:b2},
+  {g:3,cost:12100,key:132,prob:0.1,bonus:b3},
+  {g:4,cost:18200,key:200,prob:0.1,bonus:b4},
+  {g:5,cost:36400,key:400,prob:0.1,bonus:b5}
+];
+
+function mkEvaBonus() {
+  const arr = [];
+  const pr = {3:1,6:2,9:2,12:2,15:2,18:3,21:2,24:2,27:2,30:2};
+  const cd = {12:5,21:2,30:3};
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"Max HP",v:10,u:"",p:"+"});
+    if (pr[e]) {
+      arr.push({e,l:"물약 회복률",v:pr[e],u:"%",p:"+"});
+      arr.push({e,l:"물약 회복량",v:pr[e],u:"",p:"+"});
+    }
+    if (cd[e]) arr.push({e,l:"물약 쿨타임 감소",v:cd[e],u:"%",p:""});
+  }
+  return arr;
+}
+function mkPaagrioBonus() {
+  const arr = [];
+  const sp = {3:1,9:1,15:1,18:1,21:1,24:1,27:1,30:1};
+  const crit = {12:1,21:2,30:2};
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"무게 보너스",v:5,u:"",p:"+"});
+    if (e%3===0) {
+      arr.push({e,l:"근거리 대미지",v:1,u:"",p:"+"});
+      arr.push({e,l:"근거리 명중",v:1,u:"",p:"+"});
+      arr.push({e,l:"원거리 대미지",v:1,u:"",p:"+"});
+      arr.push({e,l:"원거리 명중",v:1,u:"",p:"+"});
+    }
+    if (sp[e]) arr.push({e,l:"SP",v:sp[e],u:"",p:"+"});
+    if (crit[e]) {
+      arr.push({e,l:"근거리 치명타",v:crit[e],u:"%",p:"+"});
+      arr.push({e,l:"원거리 치명타",v:crit[e],u:"%",p:"+"});
+    }
+  }
+  return arr;
+}
+function mkMaprBonus() {
+  const arr = [];
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"Max HP",v:10,u:"",p:"+"});
+    if (e%3===0) arr.push({e,l:"물리 방어력(AC)",v:1,u:"",p:"-"});
+    if (e===12) arr.push({e,l:"마법 방어력(MR)",v:10,u:"",p:"+"});
+    else if (e>=15 && e%3===0) arr.push({e,l:"마법 방어력(MR)",v:2,u:"",p:"+"});
+    if (e>=18 && e%3===0) arr.push({e,l:"대미지 리덕션",v:1,u:"",p:"+"});
+  }
+  return arr;
+}
+function mkSaihaBonus() {
+  const arr = [];
+  const exp = {3:1,6:1,9:1,12:2,15:2,18:3,21:2,24:2,27:2,30:4};
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"Max MP",v:2,u:"",p:"+"});
+    if (exp[e]) arr.push({e,l:"경험치 획득량 증가",v:exp[e],u:"%",p:"+"});
+    if (e>=12 && e%3===0) arr.push({e,l:"축복 소모량 감소",v:e===30?2:1,u:"%",p:""});
+    if (e>=18 && e%3===0) arr.push({e,l:"MP 회복(틱)",v:1,u:"",p:"+"});
+  }
+  return arr;
+}
+function mkGrankainBonus() {
+  const arr = [];
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"Max HP",v:8,u:"",p:"+"});
+    arr.push({e,l:"Max MP",v:3,u:"",p:"+"});
+    if (e%3===0) arr.push({e,l:"대미지 감소",v:1,u:"%",p:"+"});
+    if (e>=12 && e%3===0) arr.push({e,l:"중첩 대미지 감소",v:e>=27?2:1,u:"%",p:""});
+    if (e>=18 && e%3===0) arr.push({e,l:"죽음",v:1,u:"",p:"+"});
+  }
+  return arr;
+}
+function mkEinhasadBonus() {
+  const arr = [];
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"축복 충전 보너스",v:3,u:"%",p:"+"});
+    if (e===3) { arr.push({e,l:"물약 회복률",v:2,u:"%",p:"+"}); arr.push({e,l:"물약 회복량",v:2,u:"",p:"+"}); }
+    if (e===6||e===18||e===24) {
+      arr.push({e,l:"근거리 대미지",v:1,u:"",p:"+"}); arr.push({e,l:"원거리 대미지",v:1,u:"",p:"+"});
+      arr.push({e,l:"근거리 명중",v:1,u:"",p:"+"}); arr.push({e,l:"원거리 명중",v:1,u:"",p:"+"});
+    }
+    if (e===9) { arr.push({e,l:"물리 방어력(AC)",v:1,u:"",p:"-"}); arr.push({e,l:"마법 방어력(MR)",v:1,u:"",p:"+"}); }
+    if (e===12) { arr.push({e,l:"경험치 획득량 증가",v:3,u:"%",p:"+"}); arr.push({e,l:"대미지 감소 무시",v:3,u:"%",p:""}); }
+    if (e===15) arr.push({e,l:"대미지 감소",v:2,u:"%",p:"+"});
+    if (e===21) { arr.push({e,l:"물약 회복률",v:1,u:"%",p:"+"}); arr.push({e,l:"물약 회복량",v:1,u:"",p:"+"}); arr.push({e,l:"대미지 감소 무시",v:1,u:"%",p:""}); }
+    if (e===27) { arr.push({e,l:"대미지 리덕션",v:1,u:"",p:"+"}); arr.push({e,l:"마법 방어력(MR)",v:1,u:"",p:"+"}); }
+    if (e===30) { arr.push({e,l:"대미지 감소",v:1,u:"%",p:"+"}); arr.push({e,l:"대미지 감소 무시",v:1,u:"%",p:""}); }
+  }
+  return arr;
+}
+function mkShilenBonus() {
+  const arr = [];
+  for (let e=1;e<=30;e++) {
+    arr.push({e,l:"Max HP",v:20,u:"",p:"+"});
+    arr.push({e,l:"무게 보너스",v:40,u:"",p:"+"});
+    if (e%3===0) arr.push({e,l:"물리 방어력(AC)",v:1,u:"",p:"-"});
+    if (e>=12 && e%3===0) arr.push({e,l:"실렌의 장막",v:1,u:"%",p:""});
+    if (e>=18 && e%3===0) {
+      arr.push({e,l:"근거리 대미지",v:1,u:"",p:"+"});
+      arr.push({e,l:"원거리 대미지",v:1,u:"",p:"+"});
+      arr.push({e,l:"마법 대미지",v:1,u:"",p:"+"});
+    }
+  }
+  return arr;
+}
+
+const SYMBOLS = [
+  { key:"k0", short:"에바", name:"에바의 문양", color:"#38bdf8", glow:"rgba(56,189,248,0.34)", cost:COST_STD, bonus:mkEvaBonus(),
+    abs:ABS_STD(["회복 마법량 +10%"],["물약 쿨타임 감소 10%"],["순간이동 조종 가능 1"],["물약 회복량 +10"],["물약 회복률 +10%"]),
+    glyph:'<path d="M12 3c-3 4.5-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-3-6.5-6-11z" fill="currentColor" opacity=".88"/><path d="M9.5 14a2.8 2.8 0 0 0 2.5 2.7" stroke="#0a0d14" stroke-width="1.6" stroke-linecap="round" fill="none"/>' },
+  { key:"k1", short:"파아그리오", name:"파아그리오의 문양", color:"#f97316", glow:"rgba(249,115,22,0.34)", cost:COST_STD, bonus:mkPaagrioBonus(),
+    abs:ABS_STD(["PVP 근/원/마 추댐 +3"],["근/원/마 리덕션 무시 +5"],["HP 흡수 3"],["PVP 리덕션 무시 +5"],["PVP 대미지 감소 무시 +2%"]),
+    glyph:'<path d="M12 2c2 3.2 5.5 5.4 5.5 10.2A5.5 5.5 0 0 1 6.5 12c0-2.5 1.4-4.7 2.8-6.2-.1 1.7.8 2.7 1.8 2.8C10.5 6.4 11.4 4.1 12 2z" fill="currentColor" opacity=".9"/>' },
+  { key:"k2", short:"마프르", name:"마프르의 문양", color:"#84cc16", glow:"rgba(132,204,22,0.30)", cost:COST_STD, bonus:mkMaprBonus(),
+    abs:ABS_STD(["HP 30% 이하 피해량 감소 12%"],["PVP 대미지 리덕션 +5"],["스턴 내성 +5%"],["스턴 적중 +5%"],["PVP 대미지 감소 +2%"]),
+    glyph:'<path d="M12 3l8 15H4L12 3z" fill="currentColor" opacity=".85"/><path d="M12 8l3.5 7h-7L12 8z" fill="#0a0d14" opacity=".45"/>' },
+  { key:"k3", short:"사이하", name:"사이하의 문양", color:"#2dd4bf", glow:"rgba(45,212,191,0.32)", cost:COST_STD, bonus:mkSaihaBonus(),
+    abs:ABS_STD(["경험치 획득량 +5%"],["경험치 획득량 +10%"],["경험치 획득량 +15%"],["경험치 획득량 +10%"],["경험치 획득량 +15%"]),
+    glyph:'<path d="M4 9h10a3 3 0 1 0-3-3M3 13h13a3 3 0 1 1-3 3M5 17h6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>' },
+  { key:"k4", short:"그랑카인", name:"그랑카인의 문양", color:"#c084fc", glow:"rgba(192,132,252,0.33)", cost:COST_MID, bonus:mkGrankainBonus(),
+    abs:ABS_STD(["스턴 상태 대미지 리덕션 +5"],["원거리 연사 대미지 리덕션 +5"],["아머 브레이크 피해량 감소 18%"],["죽음 +3"],["대미지 감소 효율 +7%"]),
+    glyph:'<path d="M13 2L5 13h6l-1 9 8-11h-6l1-9z" fill="currentColor" opacity=".9"/>' },
+  { key:"k5", short:"아인하사드", name:"아인하사드의 문양", color:"#facc15", glow:"rgba(250,204,21,0.32)", cost:COST_MID, bonus:mkEinhasadBonus(),
+    abs:ABS_STD(["생명 +3"],["대미지 감소 무시 5%"],["치명타 대미지 리덕션 +5"],["공포 내성 +5%"],["스턴 내성 +5%"]),
+    glyph:'<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+  { key:"k6", short:"실렌", name:"문양(실렌)", color:"#f43f5e", glow:"rgba(244,63,94,0.34)", cost:COST_HI, bonus:mkShilenBonus(),
+    abs:ABS_STD(["근/원/마 대미지 감소 무시 +2%"],["PVP 대미지 감소 무시 +3%"],["근/원/마 치명타 대미지 +5"],["PVP 대미지 감소 무시 +5%"],["PVP 근/원 회피력 무시 +2"]),
+    glyph:'<path d="M15.5 3.5A8.5 8.5 0 1 0 20.5 16a7 7 0 0 1-5-12.5z" fill="currentColor" opacity=".9"/>' }
+];
+
+const MAX_ENCHANTS = 20;
+const MAX_STEP = 30;
+const RESET_DIAMOND = 1200;
+
+/* ===== State ===== */
+const defaultSymState = () => ({
+  step: 0,
+  count: 0,
+  invest: 0,
+  probChanges: 0,
+  resets: 0,
+  keysUsed: 0,
+  absLevel: 0,
+  p2: PROB_TABLE[0].p2[0] + PROB_TABLE[0].p2[2], // mid
+  p3: PROB_TABLE[0].p3[0] + PROB_TABLE[0].p3[2], // mid
+  pin: null
+});
+
+const LS_PREFIX = "munyang_v1_";
+function lsGet(k, fallback) {
+  try {
+    const v = localStorage.getItem(LS_PREFIX + k);
+    return v !== null ? JSON.parse(v) : fallback;
+  } catch { return fallback; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(LS_PREFIX + k, JSON.stringify(v)); } catch {}
+}
+
+let state = {
+  cur: lsGet("cur", 0),
+  points: lsGet("points", 30000000),
+  unlimited: lsGet("unlimited", false),
+  speed: lsGet("speed", 1),
+  autoMode: lsGet("autoMode", "5only"),
+  fcBase: lsGet("fcBase", "zero"),
+  fcChangeCost: lsGet("fcChangeCost", 1),
+  soundOn: lsGet("soundOn", true),
+  vol: lsGet("vol", 30),
+  sure3: false,
+  totals: lsGet("totals", { enchantPts:0, probChanges:0, resets:0, keys:0 }),
+  syms: SYMBOLS.map(s => Object.assign(defaultSymState(), lsGet("sym_" + s.key, {})))
+};
+
+let isBusy = false;
+let audioCtx = null;
+
+function saveMeta() {
+  lsSet("cur", state.cur);
+  lsSet("points", state.points);
+  lsSet("unlimited", state.unlimited);
+  lsSet("speed", state.speed);
+  lsSet("autoMode", state.autoMode);
+  lsSet("fcBase", state.fcBase);
+  lsSet("fcChangeCost", state.fcChangeCost);
+  lsSet("soundOn", state.soundOn);
+  lsSet("vol", state.vol);
+  lsSet("totals", state.totals);
+}
+function saveSym(idx) {
+  lsSet("sym_" + SYMBOLS[idx].key, state.syms[idx]);
+}
+
+/* ===== Audio ===== */
+function playTone(kind) {
+  if (!state.soundOn || state.vol <= 0) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const gainVal = (state.vol / 100) * 0.22;
+    const beep = (freq, start, dur, type="sine", volMul=1) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(0.0001, now + start);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainVal * volMul), now + start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now + start); o.stop(now + start + dur + 0.02);
+    };
+    if (kind === "d1") { beep(520, 0, 0.14, "triangle", 0.7); }
+    else if (kind === "d2") { beep(587, 0, 0.14, "triangle", 0.85); beep(880, 0.06, 0.22, "sine", 0.9); }
+    else if (kind === "d3") { beep(523, 0, 0.12, "sawtooth", 0.55); beep(784, 0.06, 0.18, "triangle", 0.85); beep(1046, 0.12, 0.32, "sine", 1.0); }
+    else if (kind === "prob") { beep(660, 0, 0.07, "sine", 0.45); beep(760, 0.05, 0.08, "sine", 0.38); }
+    else if (kind === "reset") { beep(340, 0, 0.12, "triangle", 0.6); beep(240, 0.08, 0.18, "triangle", 0.6); }
+    else if (kind === "full") { [523,659,784,1046].forEach((f,i)=>beep(f, i*0.08, 0.32, "triangle", 0.85)); }
+  } catch {}
+}
+
+/* ===== Helpers ===== */
+const fmt = n => Math.floor(n).toLocaleString("ko-KR");
+const pctStr = v => (v / 10000).toFixed(v % 10000 === 0 ? 0 : 1) + "%";
+const symMeta = () => SYMBOLS[state.cur];
+const symSt = () => state.syms[state.cur];
+
+function midProb(step) {
+  const row = PROB_TABLE[Math.min(29, Math.max(0, step))];
+  const p2 = row.p2[0] + Math.round((row.p2[1] - row.p2[0]) / 2);
+  const p3 = row.p3[0] + Math.round((row.p3[1] - row.p3[0]) / 2);
+  return { p2, p3 };
+}
+
+function rollProbForStep(step) {
+  const row = PROB_TABLE[Math.min(29, Math.max(0, step))];
+  const pick = (r) => {
+    const [mn, mx, st] = r;
+    if (mx <= mn) return mn;
+    if (st <= 0) return mn + Math.floor(Math.random() * (mx - mn + 1));
+    const steps = Math.floor((mx - mn) / st);
+    return mn + Math.floor(Math.random() * (steps + 1)) * st;
+  };
+  return { p2: pick(row.p2), p3: pick(row.p3) };
+}
+
+function rollDelta(p2, p3, sure3) {
+  if (sure3) return 3;
+  const r = Math.random() * 1000000;
+  if (r < p3) return 3;
+  if (r < p3 + p2) return 2;
+  return 1;
+}
+
+function remainCost(idx) {
+  const m = SYMBOLS[idx], s = state.syms[idx];
+  let sum = 0;
+  for (let i = s.count; i < MAX_ENCHANTS; i++) sum += m.cost[i];
+  return sum;
+}
+function chain5Cost(idx) {
+  const m = SYMBOLS[idx], s = state.syms[idx];
+  const n = Math.min(5, MAX_ENCHANTS - s.count);
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += m.cost[s.count + i];
+  return { n, sum };
+}
+function canSpend(amt) {
+  return state.unlimited || state.points >= amt;
+}
+function spendPoints(amt) {
+  if (!state.unlimited) state.points = Math.max(0, state.points - amt);
+}
+
+/* ===== Dial SVG Render ===== */
+function renderDial() {
+  const m = symMeta(), s = symSt();
+  const svg = document.getElementById("dialSvg");
+  const cx = 170, cy = 170, rOuter = 136, rInner = 98;
+  let out = `
+    <defs>
+      <radialGradient id="coreGrad" cx="50%" cy="45%" r="55%">
+        <stop offset="0%" stop-color="${m.color}" stop-opacity="0.45"/>
+        <stop offset="70%" stop-color="${m.color}" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#0a0d14" stop-opacity="0.9"/>
+      </radialGradient>
+      <filter id="glowF" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="3.2" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="rgba(230,190,114,0.16)" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+    <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(230,190,114,0.2)" stroke-width="1" stroke-dasharray="3 4"/>
+    <circle cx="${cx}" cy="${cy}" r="76" fill="url(#coreGrad)" stroke="${m.color}" stroke-opacity="0.45" stroke-width="1.5"/>
+    <g transform="translate(${cx - 28}, ${cy - 44}) scale(2.3)" style="color:${m.color}" filter="url(#glowF)">${m.glyph}</g>
+  `;
+
+  // 30 nodes around the circle
+  for (let i = 1; i <= MAX_STEP; i++) {
+    const ang = (-90 + (i - 1) * (360 / MAX_STEP)) * Math.PI / 180;
+    const x = cx + Math.cos(ang) * rOuter;
+    const y = cy + Math.sin(ang) * rOuter;
+    const filled = i <= s.step;
+    const isMajor = i % 3 === 0;
+    const rad = isMajor ? 8.2 : 4.8;
+    if (isMajor) {
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad+2}" fill="#0a0d14" stroke="${filled ? m.color : 'rgba(230,190,114,0.35)'}" stroke-width="${filled ? 2 : 1.2}"/>`;
+      if (filled) {
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad-1.2}" fill="${m.color}" filter="url(#glowF)"/>`;
+      }
+      const rx = cx + Math.cos(ang) * (rOuter - 20);
+      const ry = cy + Math.sin(ang) * (rOuter - 20);
+      out += `<text x="${rx.toFixed(1)}" y="${(ry + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-family="Hahmlet, serif" fill="${filled ? '#e6be72' : 'rgba(255,255,255,0.38)'}" font-weight="700">${ROMAN[i]}</text>`;
+    } else {
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${filled ? m.color : 'rgba(255,255,255,0.12)'}" stroke="${filled ? '#fff' : 'rgba(255,255,255,0.16)'}" stroke-width="${filled ? 0.9 : 0.6}" ${filled ? 'filter="url(#glowF)"' : ''}/>`;
+    }
+  }
+  svg.innerHTML = out;
+  document.getElementById("dialName").textContent = m.name;
+  document.getElementById("dialStep").innerHTML = `${s.step} <small>/ ${MAX_STEP}</small>`;
+}
+
+/* ===== Bonus aggregation ===== */
+function renderBonuses() {
+  const m = symMeta(), s = symSt();
+  document.getElementById("bonusTitle").textContent = `${m.short} 누적 옵션`;
+  document.getElementById("bonusRoman").textContent = s.step >= 3 ? `${ROMAN[s.step]} 단계` : "기본";
+
+  const totals = new Map();
+  const maxTotals = new Map();
+  for (const b of m.bonus) {
+    const key = b.l;
+    if (!totals.has(key)) totals.set(key, { v:0, p:b.p, u:b.u });
+    if (!maxTotals.has(key)) maxTotals.set(key, { v:0, p:b.p, u:b.u });
+    maxTotals.get(key).v += b.v;
+    if (b.e <= s.step) totals.get(key).v += b.v;
+  }
+  let html = "";
+  for (const [label, cur] of totals.entries()) {
+    const mx = maxTotals.get(label).v;
+    const isAct = cur.v > 0;
+    html += `<div class="bonus-row ${isAct ? 'active' : ''}">
+      <span>${label}</span>
+      <span class="val">${cur.p}${cur.v}${cur.u} <span style="color:var(--muted);font-weight:500;">/ ${cur.p}${mx}${cur.u}</span></span>
+    </div>`;
+  }
+  document.getElementById("bonusSummary").innerHTML = html;
+
+  // Absolute options (unlocked at 30 steps)
+  let aHtml = `<div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:5px;">절대 옵션 (30칸 완성 시 · 10% 성공)</div>`;
+  m.abs.forEach((a, i) => {
+    const unlocked = s.absLevel >= a.g;
+    const nextReady = s.step >= MAX_STEP && s.absLevel === a.g - 1;
+    aHtml += `<div class="abs-row ${unlocked ? 'unlocked' : ''}">
+      <div>
+        <div style="font-weight:700;color:${unlocked ? 'var(--gold)' : 'var(--muted)'};">절대 ${a.g}단계 ${unlocked ? '· 개방됨' : ''}</div>
+        <div class="btxt">${a.bonus.join(", ")}</div>
+      </div>
+      ${unlocked
+        ? `<span style="font-size:11px;color:var(--ok);font-weight:700;">완료</span>`
+        : `<button class="abs-btn" data-abs="${a.g}" ${nextReady && !isBusy ? "" : "disabled"}>${fmt(a.cost)}p / 열쇠${a.key}</button>`
+      }
+    </div>`;
+  });
+  const ab = document.getElementById("absBox");
+  ab.innerHTML = aHtml;
+  ab.querySelectorAll("[data-abs]").forEach(btn => {
+    btn.onclick = () => tryAbs(Number(btn.dataset.abs));
+  });
+}
+
+/* ===== Probability bars ===== */
+function renderProbs() {
+  const s = symSt();
+  const wrap = document.getElementById("probWrap");
+  wrap.classList.toggle("sure3-on", state.sure3);
+  const row = PROB_TABLE[Math.min(29, Math.max(0, s.step))];
+  const p2 = state.sure3 ? 0 : s.p2;
+  const p3 = state.sure3 ? 1000000 : s.p3;
+  const p1 = Math.max(0, 1000000 - p2 - p3);
+  const min1 = Math.max(0, 1000000 - row.p2[1] - row.p3[1]);
+  const max1 = Math.max(0, 1000000 - row.p2[0] - row.p3[0]);
+
+  const items = [
+    { cls:"p1", lbl:"+1", val:p1, rng:`${pctStr(min1)} ~ ${pctStr(max1)}` },
+    { cls:"p2", lbl:"+2", val:p2, rng:`${pctStr(row.p2[0])} ~ ${pctStr(row.p2[1])}` },
+    { cls:"p3", lbl:"+3", val:p3, rng:`${pctStr(row.p3[0])} ~ ${pctStr(row.p3[1])}` }
+  ];
+  document.getElementById("probGrid").innerHTML = items.map(it => `
+    <div class="p-item ${it.cls}">
+      <div class="p-top"><span class="p-lbl">${it.lbl}</span><span class="p-val">${pctStr(it.val)}</span></div>
+      <div class="p-rng">${state.sure3 && it.cls==="p3" ? "다음 강화 확정!" : it.rng}</div>
+      <div class="p-track"><div class="p-fill" style="width:${(it.val/10000).toFixed(1)}%"></div></div>
+    </div>
+  `).join("");
+}
+
+/* ===== Render All ===== */
+function renderAll() {
+  const m = symMeta(), s = symSt();
+  document.documentElement.style.setProperty("--accent", m.color);
+  document.documentElement.style.setProperty("--accent-glow", m.glow);
+
+  // Topbar
+  const ptText = state.unlimited ? "무제한" : fmt(state.points);
+  document.getElementById("topPoints").textContent = ptText;
+  document.getElementById("ptsDisplay").textContent = ptText;
+  document.getElementById("btnUnlimited").classList.toggle("active", state.unlimited);
+  document.getElementById("btnSpeedTop").textContent = `${state.speed}배`;
+  document.getElementById("btnSoundTop").textContent = state.soundOn ? `소리 ${state.vol}%` : "소리 OFF";
+  document.getElementById("btnSoundToggle").textContent = state.soundOn ? "켜짐" : "꺼짐";
+  document.getElementById("btnSoundToggle").classList.toggle("active", state.soundOn);
+  document.getElementById("volSlider").value = state.vol;
+  document.getElementById("volLabel").textContent = `${state.vol}%`;
+
+  // Tabs
+  const tabsEl = document.getElementById("symTabs");
+  tabsEl.innerHTML = SYMBOLS.map((sym, i) => {
+    const st = state.syms[i];
+    return `<button class="sym-tab ${i===state.cur?'active':''}" data-idx="${i}" type="button" style="${i===state.cur?`border-color:${sym.color};`:''}">
+      <span>${sym.short}</span>
+      <span class="sub">${st.step}/30</span>
+    </button>`;
+  }).join("");
+  tabsEl.querySelectorAll(".sym-tab").forEach(b => {
+    b.onclick = () => {
+      if (isBusy) return;
+      state.cur = Number(b.dataset.idx);
+      saveMeta();
+      renderAll();
+      runForecast();
+    };
+  });
+
+  // HUD
+  document.getElementById("hudInvest").textContent = fmt(s.invest);
+  document.getElementById("hudRemain").textContent = fmt(remainCost(state.cur));
+  document.getElementById("hudCount").textContent = `${s.count} / ${MAX_ENCHANTS}`;
+  document.getElementById("hudReset").textContent = `${s.resets}회`;
+  document.getElementById("btnPin").classList.toggle("pinned", !!s.pin);
+  document.getElementById("btnPin").textContent = s.pin ? "내 상태 갱신" : "내 상태 저장";
+  document.getElementById("btnLoadPin").disabled = !s.pin || isBusy;
+  document.getElementById("btnSure3").classList.toggle("sure3", state.sure3);
+  document.getElementById("btnSure3").textContent = state.sure3 ? "+3 확정 ON" : "+3 확정";
+
+  // Buttons
+  const done = s.count >= MAX_ENCHANTS || s.step >= MAX_STEP;
+  const c5 = chain5Cost(state.cur);
+  const c1 = s.count < MAX_ENCHANTS ? m.cost[s.count] : 0;
+  document.getElementById("btnProbChange").disabled = done || isBusy || !canSpend(1);
+  document.getElementById("btnEnchant5").disabled = done || isBusy || c5.n === 0 || !canSpend(c5.sum);
+  document.getElementById("costE5").textContent = done ? "-" : `${fmt(c5.sum)} (${c5.n}회)`;
+  document.getElementById("btnEnchant1").disabled = done || isBusy || !canSpend(c1);
+  document.getElementById("costE1").textContent = done ? "-" : fmt(c1);
+  document.getElementById("btnResetOne").disabled = isBusy || (s.step === 0 && s.count === 0);
+  document.getElementById("btnAutoFull").disabled = isBusy;
+
+  // Segs
+  document.querySelectorAll("#speedRow .seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.speed)===state.speed));
+  document.querySelectorAll("#autoModeRow .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode===state.autoMode));
+  document.querySelectorAll("#fcBaseRow .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.base===state.fcBase));
+
+  // Totals
+  document.getElementById("totalStats").textContent =
+    `강화에 쓴 포인트: ${fmt(state.totals.enchantPts)} · 확률 변경: ${fmt(state.totals.probChanges)}회 · 초기화: ${fmt(state.totals.resets)}회 (다이아 ${fmt(state.totals.resets * RESET_DIAMOND)}) · 축복의 열쇠: ${fmt(state.totals.keys)}개`;
+
+  // Table
+  document.getElementById("statusTbody").innerHTML = SYMBOLS.map((sym, i) => {
+    const st = state.syms[i];
+    return `<tr data-idx="${i}" class="${i===state.cur?'cur':''}">
+      <td><span class="sym-dot" style="background:${sym.color}"></span>${sym.short}</td>
+      <td>${st.step}</td>
+      <td>${st.count}/${MAX_ENCHANTS}</td>
+      <td>${fmt(st.invest)}</td>
+      <td>${st.resets}</td>
+      <td>${st.absLevel > 0 ? st.absLevel + "단계" : "-"}</td>
+    </tr>`;
+  }).join("");
+  document.querySelectorAll("#statusTbody tr").forEach(tr => {
+    tr.onclick = () => {
+      if (isBusy) return;
+      state.cur = Number(tr.dataset.idx);
+      saveMeta();
+      renderAll();
+      runForecast();
+    };
+  });
+
+  document.getElementById("fcLabel").textContent = `${m.short} · ${state.fcBase === "zero" ? "처음부터" : "지금 상태에서"}`;
+
+  renderDial();
+  renderBonuses();
+  renderProbs();
+}
+
+/* ===== Visual Effects ===== */
+function triggerFX(delta) {
+  const card = document.getElementById("stageCard");
+  card.classList.remove("flash-1","flash-2","flash-3");
+  void card.offsetWidth;
+  card.classList.add(`flash-${delta}`);
+  const pop = document.getElementById("deltaPop");
+  pop.className = `delta-pop d${delta} show`;
+  pop.textContent = `+${delta}`;
+  playTone(`d${delta}`);
+}
+
+function setLog(main, hint="") {
+  document.getElementById("logStrip").innerHTML = `<span>${main}</span><span style="color:var(--muted);font-size:11px;">${hint}</span>`;
+}
+
+/* ===== Core Actions ===== */
+function doProbChange() {
+  if (isBusy) return;
+  const s = symSt();
+  if (s.count >= MAX_ENCHANTS || s.step >= MAX_STEP) return;
+  if (!canSpend(1)) { setLog("축복 포인트가 부족해!", ""); return; }
+  spendPoints(1);
+  s.invest += 1;
+  s.probChanges += 1;
+  state.totals.probChanges += 1;
+  const np = rollProbForStep(s.step);
+  s.p2 = np.p2; s.p3 = np.p3;
+  saveMeta(); saveSym(state.cur);
+  playTone("prob");
+  setLog(`확률 변경 완료! <strong>+2 ${pctStr(s.p2)}</strong> · <strong>+3 ${pctStr(s.p3)}</strong>`, "-1 포인트");
+  renderAll();
+}
+
+function applyOneEnchant(useSure3) {
+  const m = symMeta(), s = symSt();
+  if (s.count >= MAX_ENCHANTS || s.step >= MAX_STEP) return null;
+  const cost = m.cost[s.count];
+  if (!canSpend(cost)) return null;
+  const d = rollDelta(s.p2, s.p3, useSure3);
+  spendPoints(cost);
+  s.invest += cost;
+  state.totals.enchantPts += cost;
+  s.count += 1;
+  s.step = Math.min(MAX_STEP, s.step + d);
+  const mp = midProb(s.step);
+  s.p2 = mp.p2; s.p3 = mp.p3;
+  return { d, cost };
+}
+
+function doEnchant1() {
+  if (isBusy) return;
+  const s = symSt();
+  if (s.count >= MAX_ENCHANTS || s.step >= MAX_STEP) return;
+  const useSure = state.sure3;
+  const res = applyOneEnchant(useSure);
+  if (!res) { setLog("축복 포인트가 부족해!"); return; }
+  if (useSure) state.sure3 = false;
+  saveMeta(); saveSym(state.cur);
+  triggerFX(res.d);
+  if (s.step >= MAX_STEP) {
+    playTone("full");
+    setLog(`<strong>풀 문양(30칸) 달성!!</strong> (+${res.d})`, `${s.count}/20회`);
+  } else {
+    setLog(`강화 성공! <strong>+${res.d}</strong> → ${s.step}칸`, `-${fmt(res.cost)}p`);
+  }
+  renderAll();
+}
+
+async function doEnchant5() {
+  if (isBusy) return;
+  const s = symSt();
+  const c5 = chain5Cost(state.cur);
+  if (c5.n === 0 || s.step >= MAX_STEP) return;
+  if (!canSpend(c5.sum)) { setLog("축복 포인트가 부족해!"); return; }
+  isBusy = true;
+  renderAll();
+  const results = [];
+  const gap = Math.max(95, Math.round(320 / state.speed));
+  for (let i = 0; i < c5.n; i++) {
+    if (s.step >= MAX_STEP || s.count >= MAX_ENCHANTS) break;
+    const useSure = (i === 0 && state.sure3);
+    const res = applyOneEnchant(useSure);
+    if (!res) break;
+    if (useSure) state.sure3 = false;
+    results.push("+" + res.d);
+    triggerFX(res.d);
+    renderDial(); renderProbs(); renderBonuses();
+    document.getElementById("hudCount").textContent = `${s.count} / ${MAX_ENCHANTS}`;
+    document.getElementById("hudInvest").textContent = fmt(s.invest);
+    await new Promise(r => setTimeout(r, gap));
+  }
+  isBusy = false;
+  saveMeta(); saveSym(state.cur);
+  if (s.step >= MAX_STEP) {
+    playTone("full");
+    setLog(`<strong>풀 문양(30칸) 달성!!</strong> (${results.join(" → ")})`, `${s.count}/20회`);
+  } else {
+    setLog(`연속 강화: <strong>${results.join(" → ")}</strong>`, `현재 ${s.step}칸`);
+  }
+  renderAll();
+}
+
+function doResetOne() {
+  if (isBusy) return;
+  const s = symSt();
+  if (s.step === 0 && s.count === 0) return;
+  s.step = 0; s.count = 0; s.invest = 0; s.absLevel = 0;
+  const mp = midProb(0); s.p2 = mp.p2; s.p3 = mp.p3;
+  s.resets += 1;
+  state.totals.resets += 1;
+  state.sure3 = false;
+  saveMeta(); saveSym(state.cur);
+  playTone("reset");
+  setLog(`강화 초기화 완료 (누적 ${s.resets}회 · 다이아 ${fmt(s.resets * RESET_DIAMOND)})`);
+  renderAll();
+}
+
+function tryAbs(grade) {
+  if (isBusy) return;
+  const m = symMeta(), s = symSt();
+  if (s.step < MAX_STEP || s.absLevel !== grade - 1) return;
+  const opt = m.abs[grade - 1];
+  if (!canSpend(opt.cost)) { setLog("축복 포인트가 부족해!"); return; }
+  spendPoints(opt.cost);
+  s.invest += opt.cost;
+  state.totals.enchantPts += opt.cost;
+  s.keysUsed += opt.key;
+  state.totals.keys += opt.key;
+  const ok = Math.random() < opt.prob;
+  if (ok) {
+    s.absLevel = grade;
+    playTone("full");
+    triggerFX(3);
+    setLog(`<strong>절대 ${grade}단계 개방 성공!!</strong> (${opt.bonus.join(", ")})`);
+  } else {
+    playTone("reset");
+    setLog(`절대 ${grade}단계 실패... (누적 열쇠 ${fmt(s.keysUsed)}개)`, `-${fmt(opt.cost)}p`);
+  }
+  saveMeta(); saveSym(state.cur);
+  renderAll();
+}
+
+/* ===== Auto Full (30칸) ===== */
+function simulateGoodProb(step) {
+  const row = PROB_TABLE[Math.min(29, Math.max(0, step))];
+  const mn2 = row.p2[0], mn3 = row.p3[0];
+  if (row.p2[2] === 0 && row.p3[2] === 0) return { p2: mn2, p3: mn3, rolls: 0 };
+  let rolls = 0;
+  while (rolls < 200) {
+    rolls++;
+    const np = rollProbForStep(step);
+    const gain = (np.p2 - mn2) + 3 * (np.p3 - mn3);
+    if (gain >= 60000) return { p2: np.p2, p3: np.p3, rolls };
+  }
+  const np = rollProbForStep(step);
+  return { p2: np.p2, p3: np.p3, rolls };
+}
+
+async function doAutoFull() {
+  if (isBusy) return;
+  isBusy = true;
+  renderAll();
+  const m = symMeta(), s = symSt();
+  const baseStep = s.pin ? s.pin.step : 0;
+  const baseCount = s.pin ? s.pin.count : 0;
+  const mode = state.autoMode;
+  const changeCost = Math.max(0, Number(state.fcChangeCost) || 1);
+
+  setLog("실제 확률로 30칸이 나올 때까지 굴리는 중...");
+  await new Promise(r => setTimeout(r, 30));
+
+  let tries = 0, totalRolls = 0, successRun = null;
+  const maxTries = 150000;
+  while (tries < maxTries) {
+    tries++;
+    let step = baseStep, count = baseCount;
+    const seq = [];
+    let runCost = 0;
+    while (count < MAX_ENCHANTS && step < MAX_STEP) {
+      const useChange = (mode === "1only") || (mode === "5then1" && count >= baseCount + 5);
+      let p2, p3;
+      if (useChange) {
+        const g = simulateGoodProb(step);
+        p2 = g.p2; p3 = g.p3; totalRolls += g.rolls;
+      } else {
+        const mp = midProb(step);
+        p2 = mp.p2; p3 = mp.p3;
+      }
+      const d = rollDelta(p2, p3, false);
+      const c = m.cost[count];
+      runCost += c;
+      count++;
+      step = Math.min(MAX_STEP, step + d);
+      seq.push({ d, step, count, cost: c, p2, p3 });
+    }
+    if (step >= MAX_STEP) { successRun = { seq, runCost, finalStep: step, finalCount: count }; break; }
+  }
+
+  if (!successRun) {
+    isBusy = false;
+    setLog("15만 판 안에 30칸이 안 떴어. 다시 시도해 봐!");
+    renderAll();
+    return;
+  }
+
+  // Apply stats
+  const rollPts = totalRolls * changeCost;
+  const resetsAdded = Math.max(0, tries - 1);
+  s.step = baseStep; s.count = baseCount; s.invest = rollPts;
+  s.resets += resetsAdded;
+  s.probChanges += totalRolls;
+  state.totals.resets += resetsAdded;
+  state.totals.probChanges += totalRolls;
+  state.totals.enchantPts += successRun.runCost;
+  if (!state.unlimited) state.points = Math.max(0, state.points - successRun.runCost - rollPts);
+
+  const gap = Math.max(45, Math.round(170 / state.speed));
+  for (const ev of successRun.seq) {
+    s.step = ev.step; s.count = ev.count; s.p2 = ev.p2; s.p3 = ev.p3;
+    s.invest += ev.cost;
+    triggerFX(ev.d);
+    renderDial(); renderProbs();
+    document.getElementById("hudCount").textContent = `${s.count} / ${MAX_ENCHANTS}`;
+    document.getElementById("hudInvest").textContent = fmt(s.invest);
+    await new Promise(r => setTimeout(r, gap));
+  }
+  isBusy = false;
+  playTone("full");
+  saveMeta(); saveSym(state.cur);
+  setLog(`<strong>${tries}판 만에 풀 문양(30칸)!</strong>`, `변경 ${fmt(totalRolls)}회 · 강화 ${fmt(successRun.runCost)}p`);
+  renderAll();
+}
+
+/* ===== Monte Carlo Forecast ===== */
+let fcToken = 0;
+function runForecast() {
+  const myTok = ++fcToken;
+  const box = document.getElementById("fcResult");
+  const m = symMeta(), s = symSt();
+  const baseStep = state.fcBase === "cur" ? s.step : 0;
+  const baseCount = state.fcBase === "cur" ? s.count : 0;
+  const mode = state.autoMode;
+  const changeCost = Math.max(0, Number(state.fcChangeCost) || 1);
+
+  if (baseStep >= MAX_STEP) {
+    box.innerHTML = `<div class="fc-big">이미 30칸 완성이야!</div>`;
+    return;
+  }
+
+  const N = 10000;
+  let i = 0, wins = 0, sumEnchantPts = 0, sumRolls = 0;
+  box.textContent = "계산 중... 0%";
+
+  function chunk() {
+    if (myTok !== fcToken) return;
+    const end = Math.min(N, i + 1000);
+    for (; i < end; i++) {
+      let step = baseStep, count = baseCount;
+      while (count < MAX_ENCHANTS && step < MAX_STEP) {
+        const useChange = (mode === "1only") || (mode === "5then1" && count >= baseCount + 5);
+        let p2, p3;
+        if (useChange) {
+          const g = simulateGoodProb(step);
+          p2 = g.p2; p3 = g.p3; sumRolls += g.rolls;
+        } else {
+          const mp = midProb(step);
+          p2 = mp.p2; p3 = mp.p3;
+        }
+        sumEnchantPts += m.cost[count];
+        count++;
+        step = Math.min(MAX_STEP, step + rollDelta(p2, p3, false));
+      }
+      if (step >= MAX_STEP) wins++;
+    }
+    if (i < N) {
+      box.textContent = `계산 중... ${Math.round(i / N * 100)}%`;
+      setTimeout(chunk, 0);
+      return;
+    }
+    const rate = wins / N;
+    if (wins === 0) {
+      box.innerHTML = `<div class="fc-big">0% (10,000판 중 0회)</div><div class="helper">지금 상태에선 20회 안에 30칸이 너무 희박해.</div>`;
+      return;
+    }
+    const avgTries = 1 / rate;
+    const avgResets = Math.max(0, avgTries - 1);
+    const avgTotalPts = (sumEnchantPts + sumRolls * changeCost) / wins;
+    const avgDia = avgResets * RESET_DIAMOND;
+    box.innerHTML = `
+      <div class="fc-big">성공 확률 ${(rate * 100).toFixed(2)}%</div>
+      <div class="fc-grid">
+        <div class="fc-cell">평균 도전 판수<b>${avgTries.toFixed(1)}판</b></div>
+        <div class="fc-cell">평균 초기화<b>${avgResets.toFixed(1)}회 (${fmt(avgDia)} 다이아)</b></div>
+        <div class="fc-cell">평균 총 포인트<b>${fmt(avgTotalPts)}p</b></div>
+        <div class="fc-cell">평균 확률 변경<b>${(sumRolls / wins).toFixed(1)}회</b></div>
+      </div>
+    `;
+  }
+  setTimeout(chunk, 10);
+}
+
+/* ===== Confirm Modal Helper ===== */
+function askConfirm(title, msg, onYes) {
+  const bg = document.getElementById("confirmModal");
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmMsg").textContent = msg;
+  bg.classList.add("open");
+  const close = () => bg.classList.remove("open");
+  document.getElementById("confirmCancel").onclick = close;
+  document.getElementById("confirmOk").onclick = () => { close(); onYes(); };
+}
+
+/* ===== Bind Events ===== */
+document.getElementById("btnProbChange").onclick = doProbChange;
+document.getElementById("btnEnchant1").onclick = doEnchant1;
+document.getElementById("btnEnchant5").onclick = doEnchant5;
+document.getElementById("btnResetOne").onclick = doResetOne;
+document.getElementById("btnAutoFull").onclick = doAutoFull;
+
+document.getElementById("btnPin").onclick = () => {
+  const s = symSt();
+  s.pin = { step: s.step, count: s.count };
+  saveSym(state.cur);
+  setLog(`내 상태 저장 완료: <strong>${s.step}칸 · ${s.count}/20회</strong>`);
+  renderAll();
+};
+document.getElementById("btnLoadPin").onclick = () => {
+  const s = symSt();
+  if (!s.pin || isBusy) return;
+  s.step = s.pin.step; s.count = s.pin.count;
+  const mp = midProb(s.step); s.p2 = mp.p2; s.p3 = mp.p3;
+  saveSym(state.cur);
+  setLog(`저장한 상태 불러옴: <strong>${s.step}칸 · ${s.count}/20회</strong>`);
+  renderAll();
+  runForecast();
+};
+document.getElementById("btnSure3").onclick = () => {
+  state.sure3 = !state.sure3;
+  renderAll();
+};
+
+document.getElementById("btnSpeedTop").onclick = () => {
+  const arr = [1,2,3,5];
+  state.speed = arr[(arr.indexOf(state.speed) + 1) % arr.length];
+  saveMeta(); renderAll();
+};
+document.querySelectorAll("#speedRow .seg-btn").forEach(b => {
+  b.onclick = () => { state.speed = Number(b.dataset.speed); saveMeta(); renderAll(); };
+});
+document.querySelectorAll("#autoModeRow .seg-btn").forEach(b => {
+  b.onclick = () => { state.autoMode = b.dataset.mode; saveMeta(); renderAll(); runForecast(); };
+});
+document.querySelectorAll("#fcBaseRow .seg-btn").forEach(b => {
+  b.onclick = () => { state.fcBase = b.dataset.base; saveMeta(); renderAll(); runForecast(); };
+});
+document.getElementById("btnCalcFc").onclick = () => {
+  state.fcChangeCost = Math.max(0, Number(document.getElementById("fcChangeCost").value) || 0);
+  saveMeta(); runForecast();
+};
+
+document.getElementById("btnSetPts").onclick = () => {
+  const val = Math.max(0, Math.floor(Number(document.getElementById("ptsInput").value) || 0));
+  state.points = val; state.unlimited = false;
+  saveMeta(); renderAll();
+  setLog(`보유 포인트를 <strong>${fmt(val)}</strong>로 설정했어.`);
+};
+document.getElementById("btnUnlimited").onclick = () => {
+  state.unlimited = !state.unlimited;
+  saveMeta(); renderAll();
+};
+
+const toggleSound = () => { state.soundOn = !state.soundOn; saveMeta(); renderAll(); };
+document.getElementById("btnSoundTop").onclick = toggleSound;
+document.getElementById("btnSoundToggle").onclick = toggleSound;
+document.getElementById("volSlider").oninput = (e) => {
+  state.vol = Number(e.target.value);
+  state.soundOn = state.vol > 0;
+  saveMeta(); renderAll();
+};
+
+document.getElementById("btnTest30").onclick = () => {
+  if (isBusy) return;
+  const s = symSt();
+  s.step = MAX_STEP; s.count = MAX_ENCHANTS;
+  saveSym(state.cur);
+  playTone("full");
+  setLog("30단계 완성 상태로 바꿨어! 이제 절대 옵션을 시험해 봐.");
+  renderAll();
+};
+document.getElementById("btnTestSure3").onclick = () => {
+  state.sure3 = true;
+  setLog("다음 강화가 <strong>+3 확정</strong>이야!");
+  renderAll();
+};
+document.getElementById("btnResetAll").onclick = () => {
+  askConfirm("전체 초기화", "7종 문양과 누적 기록을 모두 처음으로 되돌릴까?", () => {
+    state.syms = SYMBOLS.map(() => defaultSymState());
+    state.totals = { enchantPts:0, probChanges:0, resets:0, keys:0 };
+    state.points = 30000000;
+    state.unlimited = false;
+    state.sure3 = false;
+    SYMBOLS.forEach((_, i) => saveSym(i));
+    saveMeta();
+    setLog("모든 문양과 기록을 처음으로 돌렸어!");
+    renderAll();
+    runForecast();
+  });
+};
+
+document.getElementById("btnHelp").onclick = () => document.getElementById("helpModal").classList.add("open");
+document.getElementById("btnCloseHelp").onclick = () => document.getElementById("helpModal").classList.remove("open");
+document.getElementById("helpModal").onclick = (e) => { if (e.target.id === "helpModal") e.target.classList.remove("open"); };
+
+document.getElementById("ptsInput").value = state.points;
+document.getElementById("fcChangeCost").value = state.fcChangeCost;
+
+renderAll();
+runForecast();
+})();
+</script>
+</body>
+</html>

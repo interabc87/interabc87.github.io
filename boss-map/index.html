@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보스 출현 지도 · 용용민용 리니지M 모든정보</title>
+<meta name="description" content="리니지M 보스 출현 후보 구역을 지도에서 확인하고, 보스별 등장시간 자료와 출처를 함께 봅니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L19 12L12 22L5 12Z' fill='%23e6be72'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bossmap">
+<div class="wrap">
+
+  <header class="page-head">
+    <div class="head-top">
+      <a class="back-link" href="../">← 홈으로</a>
+      <span class="site-name">용용민용 리니지M 모든정보</span>
+    </div>
+    <h1>보스 출현 지도</h1>
+    <p class="page-note" id="dataNote"></p>
+    <div class="head-meta">
+      <span class="chip">기준일 <b id="dataAsOf">–</b></span>
+      <span class="chip" id="dataStatus">참고 정보</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="지도 분류"></nav>
+
+  <div class="layout">
+
+    <aside class="filters" id="filters">
+      <button class="filters-toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filtersBody">
+        <span class="ft-title">보스 검색 · 필터</span>
+        <span class="ft-count" id="ftCount">0종</span>
+        <span class="ft-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="filters-body" id="filtersBody">
+        <div class="field">
+          <label for="q">검색</label>
+          <input id="q" type="search" placeholder="보스·지역 검색" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div class="field">
+          <label for="scope">검색 범위</label>
+          <select id="scope">
+            <option value="map">현재 지도</option>
+            <option value="cat">선택 카테고리</option>
+            <option value="all">전체 보스 목록</option>
+            <option value="need">위치 확인 필요</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="areaSel">출현 지역</label>
+          <select id="areaSel">
+            <option value="">전체 지역</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="timeSel">등장시간 자료</label>
+          <select id="timeSel">
+            <option value="all">전체 시간 상태</option>
+            <option value="has">시간 안내 있음</option>
+            <option value="check">자료 차이·조건 확인</option>
+            <option value="none">시간 확인 필요</option>
+          </select>
+        </div>
+        <div class="results-head">
+          <span>결과</span>
+          <b id="resultCount">0종</b>
+        </div>
+        <ul class="results" id="results"></ul>
+      </div>
+    </aside>
+
+    <main class="main-col">
+
+      <button class="map-picker" id="mapPicker" type="button" aria-haspopup="dialog">
+        <span class="mp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span>
+        <span class="mp-text">
+          <span class="mp-name" id="mpName">지도 불러오는 중</span>
+          <span class="mp-meta" id="mpMeta"></span>
+        </span>
+        <span class="mp-go">지도 목록 <span aria-hidden="true">▾</span></span>
+      </button>
+
+      <section class="map-card" aria-label="보스 출현 지도">
+        <div class="map-head">
+          <div class="mh-left">
+            <span class="mh-map" id="mhMapName">–</span>
+            <span class="mh-cat" id="mhMapSub"></span>
+          </div>
+          <div class="mh-sel" id="mhSel">–</div>
+        </div>
+
+        <div class="viewport" id="viewport" tabindex="0" aria-label="지도 영역. 드래그로 이동, 휠·더블클릭으로 확대">
+          <div class="world" id="world"></div>
+          <div class="vp-msg" id="vpMsg" hidden></div>
+          <div class="vp-loading" id="vpLoading">지도 불러오는 중…</div>
+        </div>
+
+        <div class="map-tools">
+          <div class="tool-group">
+            <button id="zoomOut" type="button" aria-label="축소" title="축소">−</button>
+            <span class="zoom-val" id="zoomVal" aria-live="off">×1.0</span>
+            <button id="zoomIn" type="button" aria-label="확대" title="확대">＋</button>
+          </div>
+          <div class="tool-group right">
+            <button id="btnFit" class="tbtn" type="button">전체 지도</button>
+            <button id="btnSel" class="tbtn gold" type="button">선택 위치</button>
+          </div>
+        </div>
+        <div class="map-legend">
+          <label class="leg-check"><input type="checkbox" id="chkOthers" checked> 다른 보스 표시</label>
+          <span class="leg"><i class="sw sel" aria-hidden="true"></i>선택한 보스 후보 구역</span>
+          <span class="leg"><i class="sw other" aria-hidden="true"></i>다른 보스 구역</span>
+        </div>
+      </section>
+
+      <section class="detail" id="detail" aria-live="polite"></section>
+
+      <section class="notice-box" id="noticeBox" aria-label="등장시간 자료 안내"></section>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>비공식 팬 정보 서비스 · 엔씨소프트와 무관</p>
+    <p>보스 지도 자료: <a href="https://singgumtv.com/boss-map" target="_blank" rel="noopener">싱검TV 공개 자료</a>(2026-12-18) 참고 · 등장시간은 각 행에 표시된 출처와 기준일을 함께 확인하세요.</p>
+  </footer>
+
+</div>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">지도 선택</h2>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="지도 선택 닫기">✕</button>
+    </div>
+    <div class="sheet-search">
+      <input id="sheetSearch" type="search" placeholder="지도·그룹 검색" autocomplete="off" enterkeyhint="search">
+      <span class="sheet-info" id="sheetInfo"></span>
+    </div>
+    <div class="sheet-list" id="sheetList"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
