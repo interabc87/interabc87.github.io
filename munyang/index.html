@@ -1705,9 +1705,9 @@ function renderDial() {
     <circle cx="${cx}" cy="${cy}" r="84" fill="url(#coreGrad)" stroke="${m.color}" stroke-opacity="0.55" stroke-width="1.6" filter="url(#glowF)"/>
   `;
 
-  // 30 nodes around the circle
+  // 30 nodes around the circle (i=30 'X' at 12 o'clock, i=15 'V' at 6 o'clock)
   for (let i = 1; i <= MAX_STEP; i++) {
-    const ang = (-90 + (i - 1) * (360 / MAX_STEP)) * Math.PI / 180;
+    const ang = (-90 + i * (360 / MAX_STEP)) * Math.PI / 180;
     const x = cx + Math.cos(ang) * rOuter;
     const y = cy + Math.sin(ang) * rOuter;
     const filled = i <= s.step;
