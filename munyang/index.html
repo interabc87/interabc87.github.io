@@ -45,11 +45,31 @@ html, body {
   overflow-x: hidden;
 }
 body {
+  background-color: #05080f;
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(230,190,114,0.09), transparent 60%),
-    radial-gradient(circle at 15% 80%, rgba(56,189,248,0.05), transparent 45%);
+    radial-gradient(ellipse 95% 55% at 50% -12%, rgba(230,190,114,0.13), transparent 62%),
+    radial-gradient(circle at 12% 82%, rgba(56,189,248,0.07), transparent 46%),
+    radial-gradient(circle at 88% 60%, rgba(192,132,252,0.05), transparent 44%),
+    linear-gradient(180deg, #070b14 0%, #05080f 52%, #060a12 100%);
+  background-attachment: fixed;
   padding-bottom: calc(28px + env(safe-area-inset-bottom));
 }
+
+/* Gold coin icon */
+.coin-ico {
+  width: 21px;
+  height: 21px;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: -5px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px rgba(250,204,21,0.5)) drop-shadow(0 1px 1px rgba(0,0,0,0.6));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.coin-ico.sm { width: 15px; height: 15px; vertical-align: -3px; margin-right: 3px; filter: drop-shadow(0 0 3px rgba(250,204,21,0.45)); }
+.coin-ico.lg { width: 27px; height: 27px; vertical-align: -6px; margin-right: 4px; }
 
 button, input, select {
   font-family: inherit;
@@ -69,11 +89,14 @@ button, input, select {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  background: linear-gradient(180deg, rgba(25,31,46,0.92), rgba(15,19,30,0.92));
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255,238,190,0.06), transparent 45%),
+    linear-gradient(180deg, rgba(30,36,54,0.96), rgba(11,15,25,0.97));
+  border: 1px solid rgba(230,190,114,0.34);
+  border-radius: 14px;
   margin-bottom: 10px;
   flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255,238,190,0.16), inset 0 -1px 0 rgba(0,0,0,0.65), 0 8px 22px rgba(0,0,0,0.45);
 }
 .brand {
   display: flex;
@@ -107,14 +130,16 @@ button, input, select {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
-  background: rgba(230,190,114,0.1);
-  border: 1px solid rgba(230,190,114,0.35);
+  padding: 4px 12px 4px 6px;
+  background: linear-gradient(180deg, rgba(58,44,18,0.92), rgba(24,18,9,0.94));
+  border: 1px solid rgba(230,190,114,0.55);
   border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--gold);
+  font-size: 14px;
+  font-weight: 800;
+  color: #f5d68c;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.75);
+  box-shadow: inset 0 1px 0 rgba(255,235,180,0.22), inset 0 -1px 0 rgba(0,0,0,0.5), 0 0 16px rgba(230,190,114,0.16);
 }
 .top-btn {
   min-height: 36px;
@@ -181,11 +206,14 @@ button, input, select {
 }
 
 .card {
-  background: linear-gradient(180deg, rgba(20,25,38,0.96), rgba(14,18,28,0.98));
-  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255,238,190,0.05), transparent 90px),
+    linear-gradient(180deg, rgba(21,27,42,0.97), rgba(10,14,23,0.98));
+  border: 1px solid rgba(230,190,114,0.2);
   border-radius: var(--radius);
   padding: 12px;
   min-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255,238,190,0.09), 0 8px 24px rgba(0,0,0,0.32);
 }
 .card-title {
   display: flex;
@@ -208,10 +236,32 @@ button, input, select {
   position: relative;
   overflow: hidden;
   padding: 12px;
+  border-color: rgba(230,190,114,0.42);
   background:
-    radial-gradient(circle at 50% 42%, var(--accent-glow), transparent 56%),
-    linear-gradient(180deg, #0f1420 0%, #090c13 100%);
+    radial-gradient(circle at 50% 41%, var(--accent-glow), transparent 58%),
+    radial-gradient(circle at 50% 118%, rgba(230,190,114,0.10), transparent 52%),
+    linear-gradient(180deg, #101725 0%, #080b13 100%);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(255,232,170,0.10),
+    inset 0 1px 0 rgba(255,240,200,0.22),
+    inset 0 0 72px rgba(0,0,0,0.55),
+    0 0 46px -8px var(--accent-glow),
+    0 14px 34px rgba(0,0,0,0.55);
+  transition: box-shadow 0.45s ease, border-color 0.45s ease;
 }
+.stage-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(230,190,114,0.15), transparent 12%),
+    linear-gradient(0deg, rgba(230,190,114,0.07), transparent 9%);
+}
+.stage-card > * { position: relative; z-index: 2; }
 .stage-card.flash-1 { animation: flash1 0.45s ease; }
 .stage-card.flash-2 { animation: flash2 0.6s ease; }
 .stage-card.flash-3 { animation: flash3 0.78s ease; }
@@ -222,12 +272,12 @@ button, input, select {
 }
 @keyframes flash2 {
   0% { box-shadow: inset 0 0 0 rgba(56,189,248,0); transform: scale(1); }
-  20% { box-shadow: inset 0 0 90px rgba(56,189,248,0.65); transform: scale(1.006); }
+  20% { box-shadow: inset 0 0 110px var(--accent-glow), inset 0 0 44px rgba(255,255,255,0.35); transform: scale(1.006); }
   100% { box-shadow: inset 0 0 0 rgba(56,189,248,0); transform: scale(1); }
 }
 @keyframes flash3 {
   0% { box-shadow: inset 0 0 0 rgba(244,63,94,0); transform: translateX(0); }
-  12% { box-shadow: inset 0 0 130px rgba(248,113,113,0.85); transform: translateX(-4px); }
+  12% { box-shadow: inset 0 0 150px var(--accent-glow), inset 0 0 60px rgba(255,240,180,0.5); transform: translateX(-4px); }
   24% { transform: translateX(4px); }
   36% { transform: translateX(-3px); }
   48% { transform: translateX(2px); }
@@ -291,39 +341,163 @@ button, input, select {
 .dial-wrap {
   position: relative;
   width: 100%;
-  max-width: 340px;
+  max-width: 400px;
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.dial-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dial-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66%;
+  height: 66%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    transparent 0deg, var(--accent) 16deg, transparent 40deg,
+    transparent 90deg, var(--accent) 106deg, transparent 130deg,
+    transparent 180deg, var(--accent) 196deg, transparent 220deg,
+    transparent 270deg, var(--accent) 286deg, transparent 310deg, transparent 360deg);
+  opacity: 0.5;
+  filter: blur(7px);
+  animation: auraSpin 16s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.4s ease;
+}
+@keyframes auraSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  height: 70%;
+  margin: -35% 0 0 -35%;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 26px var(--accent), inset 0 0 26px var(--accent-glow);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+}
+.burst-ring.r2 { border-color: #ffe9a8; box-shadow: 0 0 26px #ffd166, inset 0 0 22px rgba(255,209,102,0.6); }
+.stage-card.flash-2 .burst-ring.r1 { animation: ringBurst 0.62s cubic-bezier(.16,.8,.3,1) forwards; }
+.stage-card.flash-3 .burst-ring.r1 { animation: ringBurst 0.78s cubic-bezier(.16,.8,.3,1) forwards; }
+.stage-card.flash-3 .burst-ring.r2 { animation: ringBurst 0.78s cubic-bezier(.16,.8,.3,1) 0.11s forwards; }
+.stage-card.flash-1 .burst-ring.r1 { animation: ringBurst 0.32s ease-out forwards; }
+@keyframes ringBurst {
+  0% { opacity: 0.95; transform: scale(0.55); }
+  70% { opacity: 0.5; }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent), 0 0 18px var(--accent);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  animation: sparkFly 0.78s cubic-bezier(.15,.7,.3,1) var(--d, 0s) forwards;
+}
+.spark.s3 {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff3c4;
+  box-shadow: 0 0 10px #ffd166, 0 0 24px #ffb703;
+}
+@keyframes sparkFly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -60px)) scale(1.15) rotate(var(--rot, 0deg)); }
+}
+.dial-svg { width: 100%; height: 100%; display: block; overflow: visible; position: relative; z-index: 1; }
+.dial-emblem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60%;
+  height: 60%;
+  transform: translate(-50%, -50%) scale(0.94);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(.2,.8,.3,1), filter 0.45s ease;
+  filter: drop-shadow(0 0 10px var(--accent-glow)) drop-shadow(0 0 22px var(--accent-glow));
+  will-change: opacity, transform;
+}
+.dial-emblem.show { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: emblemBreath 3.8s ease-in-out infinite; }
+@keyframes emblemBreath {
+  0%, 100% { filter: drop-shadow(0 0 9px var(--accent-glow)) drop-shadow(0 0 20px var(--accent-glow)) brightness(1); }
+  50% { filter: drop-shadow(0 0 15px var(--accent-glow)) drop-shadow(0 0 30px var(--accent-glow)) brightness(1.1); }
+}
+.stage-card.flash-2 .dial-emblem.show { animation: emblemPulse2 0.6s ease; }
+.stage-card.flash-3 .dial-emblem.show { animation: emblemPulse3 0.78s ease; }
+@keyframes emblemPulse2 {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  30% { transform: translate(-50%, -50%) scale(1.07); filter: drop-shadow(0 0 22px var(--accent-glow)) brightness(1.25); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes emblemPulse3 {
+  0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  18% { transform: translate(-50%, -50%) scale(1.12) rotate(-3deg); filter: drop-shadow(0 0 30px var(--accent-glow)) brightness(1.5); }
+  36% { transform: translate(-50%, -50%) scale(1.08) rotate(3deg); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
 .dial-center-label {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 74%;
+  transform: translate(-50%, -50%);
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-direction: row;
+  align-items: baseline;
   justify-content: center;
+  gap: 6px;
+  padding: 3px 12px 4px;
+  border-radius: 999px;
+  background: rgba(4,7,13,0.78);
+  border: 1px solid rgba(230,190,114,0.38);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.7), 0 0 14px -3px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.08);
   pointer-events: none;
   text-align: center;
+  white-space: nowrap;
+  z-index: 3;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 .dial-name {
   font-family: "Hahmlet", serif;
-  font-size: 13px;
-  color: rgba(255,255,255,0.82);
-  margin-top: 52px;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.86);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 .dial-step {
-  font-size: 20px;
+  font-size: 15px;
+  line-height: 1.15;
   font-weight: 800;
   color: #fff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.9);
 }
-.dial-step small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.dial-step small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
 
 .delta-pop {
   position: absolute;
@@ -349,12 +523,29 @@ button, input, select {
 }
 
 .bonus-panel {
-  background: rgba(10,13,20,0.68);
-  border: 1px solid var(--line-soft);
+  position: relative;
+  isolation: isolate;
+  background: rgba(8,11,18,0.72);
+  border: 1px solid rgba(230,190,114,0.16);
   border-radius: 12px;
   padding: 10px;
   max-height: 290px;
   overflow-y: auto;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.bonus-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--wm, none);
+  background-repeat: no-repeat;
+  background-position: 82% 26%;
+  background-size: 74% auto;
+  opacity: 0.16;
+  filter: grayscale(0.25) blur(0.4px);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
 }
 .bonus-head {
   display: flex;
@@ -648,6 +839,15 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
   border-radius: 50%;
   margin-right: 5px;
 }
+.sym-thumb {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: -6px;
+  margin-right: 5px;
+  filter: drop-shadow(0 0 3px rgba(0,0,0,0.75));
+  pointer-events: none;
+}
 
 /* Sound & Test */
 .slider-row {
@@ -725,7 +925,7 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
       문양 시뮬레이터
     </div>
     <div class="top-right">
-      <div class="point-pill" id="topPoints">30,000,000</div>
+      <div class="point-pill" id="topPoints"><img class="coin-ico" src="assets/coin.webp" alt="" draggable="false"><span id="topPointsVal">30,000,000</span></div>
       <button class="top-btn" id="btnSpeedTop" type="button">1배</button>
       <button class="top-btn" id="btnSoundTop" type="button">소리 ON</button>
       <button class="top-btn" id="btnHelp" type="button">사용법</button>
@@ -752,16 +952,21 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
       </div>
 
       <div class="stage-mid">
-        <div class="dial-wrap">
+        <div class="dial-wrap" id="dialWrap">
+          <div class="dial-aura" aria-hidden="true"></div>
           <svg class="dial-svg" id="dialSvg" viewBox="0 0 340 340"></svg>
+          <img class="dial-emblem" id="emblemA" alt="" draggable="false">
+          <img class="dial-emblem" id="emblemB" alt="" draggable="false">
+          <div class="burst-ring r1" aria-hidden="true"></div>
+          <div class="burst-ring r2" aria-hidden="true"></div>
           <div class="dial-center-label">
-            <div class="dial-name" id="dialName">에바의 문양</div>
-            <div class="dial-step" id="dialStep">0 <small>/ 30</small></div>
+            <span class="dial-name" id="dialName">에바의 문양</span>
+            <span class="dial-step" id="dialStep">0 <small>/ 30</small></span>
           </div>
           <div class="delta-pop" id="deltaPop"></div>
         </div>
 
-        <div class="bonus-panel">
+        <div class="bonus-panel" id="bonusPanel">
           <div class="bonus-head">
             <span id="bonusTitle">적용 옵션</span>
             <span id="bonusRoman">-</span>
@@ -778,15 +983,15 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
       <div class="action-bar">
         <button class="act-btn btn-prob" id="btnProbChange" type="button">
           <span>확률 변경</span>
-          <span class="cost" id="costProb">1 포인트</span>
+          <span class="cost"><img class="coin-ico sm" src="assets/coin.webp" alt="" draggable="false"><span id="costProb">1 포인트</span></span>
         </button>
         <button class="act-btn btn-e5" id="btnEnchant5" type="button">
           <span>문양 강화 5회</span>
-          <span class="cost" id="costE5">620</span>
+          <span class="cost"><img class="coin-ico sm" src="assets/coin.webp" alt="" draggable="false"><span id="costE5">620 (5회)</span></span>
         </button>
         <button class="act-btn btn-e1" id="btnEnchant1" type="button">
           <span>문양 강화</span>
-          <span class="cost" id="costE1">20</span>
+          <span class="cost"><img class="coin-ico sm" src="assets/coin.webp" alt="" draggable="false"><span id="costE1">20</span></span>
         </button>
         <button class="act-btn btn-reset" id="btnResetOne" type="button">
           <span>강화 초기화</span>
@@ -827,7 +1032,8 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
 
       <div class="card">
         <h2 class="card-title">축복 포인트 <span>문양 강화 재화</span></h2>
-        <div style="display:flex;align-items:baseline;gap:6px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <img class="coin-ico lg" src="assets/coin.webp" alt="" draggable="false">
           <div style="font-size:24px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;" id="ptsDisplay">30,000,000</div>
           <span style="font-size:12px;color:var(--muted);">보유</span>
         </div>
@@ -871,12 +1077,13 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
       </div>
 
       <div class="card">
-        <h2 class="card-title">사운드</h2>
+        <h2 class="card-title">사운드 <span>크게 울리는 효과음</span></h2>
         <div class="slider-row">
           <button class="sub-btn active" id="btnSoundToggle" type="button">켜짐</button>
-          <input id="volSlider" type="range" min="0" max="100" value="30">
-          <span id="volLabel" style="font-size:12px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">30%</span>
+          <input id="volSlider" type="range" min="0" max="100" step="1" value="80">
+          <span id="volLabel" style="font-size:13px;font-weight:800;color:var(--gold);min-width:40px;text-align:right;font-variant-numeric:tabular-nums;">80%</span>
         </div>
+        <p class="helper">기본 80% · 예전보다 3~4배 크고 풍성하게 들려. 슬라이더를 움직이면 바로 확인음을 들을 수 있어.</p>
       </div>
 
       <div class="card">
@@ -903,6 +1110,7 @@ tbody tr.cur { background: rgba(230,190,114,0.12); }
       <li><b>자동 풀 (30칸)</b>: 5회만 / 첫 5회→1회+변경 / 1회+변경만 3가지 전략으로 실제 확률 시뮬레이션을 돌려 줘.</li>
       <li><b>절대 옵션</b>: 30칸 완성 후 1~5등급을 차례대로 시험할 수 있어.</li>
       <li><b>내 상태 저장</b>: 지금 단계/횟수를 저장해 두고 실패하면 그대로 다시 불러올 수 있어.</li>
+      <li><b>소리</b>: +1/+2/+3 강화음, 확률 변경, 초기화, 풀 문양 달성 팡파레가 울려. 기본 80%로 크게 설정되어 있어.</li>
     </ul>
     <div class="modal-actions">
       <button class="sub-btn active" id="btnCloseHelp" type="button">닫기</button>
@@ -1080,25 +1288,25 @@ function mkShilenBonus() {
 }
 
 const SYMBOLS = [
-  { key:"k0", short:"에바", name:"에바의 문양", color:"#38bdf8", glow:"rgba(56,189,248,0.34)", cost:COST_STD, bonus:mkEvaBonus(),
+  { key:"k0", short:"에바", name:"에바의 문양", img:"assets/eva.webp", color:"#38bdf8", glow:"rgba(56,189,248,0.34)", cost:COST_STD, bonus:mkEvaBonus(),
     abs:ABS_STD(["회복 마법량 +10%"],["물약 쿨타임 감소 10%"],["순간이동 조종 가능 1"],["물약 회복량 +10"],["물약 회복률 +10%"]),
     glyph:'<path d="M12 3c-3 4.5-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-3-6.5-6-11z" fill="currentColor" opacity=".88"/><path d="M9.5 14a2.8 2.8 0 0 0 2.5 2.7" stroke="#0a0d14" stroke-width="1.6" stroke-linecap="round" fill="none"/>' },
-  { key:"k1", short:"파아그리오", name:"파아그리오의 문양", color:"#f97316", glow:"rgba(249,115,22,0.34)", cost:COST_STD, bonus:mkPaagrioBonus(),
+  { key:"k1", short:"파아그리오", name:"파아그리오의 문양", img:"assets/paagrio.webp", color:"#f97316", glow:"rgba(249,115,22,0.34)", cost:COST_STD, bonus:mkPaagrioBonus(),
     abs:ABS_STD(["PVP 근/원/마 추댐 +3"],["근/원/마 리덕션 무시 +5"],["HP 흡수 3"],["PVP 리덕션 무시 +5"],["PVP 대미지 감소 무시 +2%"]),
     glyph:'<path d="M12 2c2 3.2 5.5 5.4 5.5 10.2A5.5 5.5 0 0 1 6.5 12c0-2.5 1.4-4.7 2.8-6.2-.1 1.7.8 2.7 1.8 2.8C10.5 6.4 11.4 4.1 12 2z" fill="currentColor" opacity=".9"/>' },
-  { key:"k2", short:"마프르", name:"마프르의 문양", color:"#84cc16", glow:"rgba(132,204,22,0.30)", cost:COST_STD, bonus:mkMaprBonus(),
+  { key:"k2", short:"마프르", name:"마프르의 문양", img:"assets/maphr.webp", color:"#84cc16", glow:"rgba(132,204,22,0.30)", cost:COST_STD, bonus:mkMaprBonus(),
     abs:ABS_STD(["HP 30% 이하 피해량 감소 12%"],["PVP 대미지 리덕션 +5"],["스턴 내성 +5%"],["스턴 적중 +5%"],["PVP 대미지 감소 +2%"]),
     glyph:'<path d="M12 3l8 15H4L12 3z" fill="currentColor" opacity=".85"/><path d="M12 8l3.5 7h-7L12 8z" fill="#0a0d14" opacity=".45"/>' },
-  { key:"k3", short:"사이하", name:"사이하의 문양", color:"#2dd4bf", glow:"rgba(45,212,191,0.32)", cost:COST_STD, bonus:mkSaihaBonus(),
+  { key:"k3", short:"사이하", name:"사이하의 문양", img:"assets/sayha.webp", color:"#2dd4bf", glow:"rgba(45,212,191,0.32)", cost:COST_STD, bonus:mkSaihaBonus(),
     abs:ABS_STD(["경험치 획득량 +5%"],["경험치 획득량 +10%"],["경험치 획득량 +15%"],["경험치 획득량 +10%"],["경험치 획득량 +15%"]),
     glyph:'<path d="M4 9h10a3 3 0 1 0-3-3M3 13h13a3 3 0 1 1-3 3M5 17h6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>' },
-  { key:"k4", short:"그랑카인", name:"그랑카인의 문양", color:"#c084fc", glow:"rgba(192,132,252,0.33)", cost:COST_MID, bonus:mkGrankainBonus(),
+  { key:"k4", short:"그랑카인", name:"그랑카인의 문양", img:"assets/grankain.webp", color:"#c084fc", glow:"rgba(192,132,252,0.33)", cost:COST_MID, bonus:mkGrankainBonus(),
     abs:ABS_STD(["스턴 상태 대미지 리덕션 +5"],["원거리 연사 대미지 리덕션 +5"],["아머 브레이크 피해량 감소 18%"],["죽음 +3"],["대미지 감소 효율 +7%"]),
     glyph:'<path d="M13 2L5 13h6l-1 9 8-11h-6l1-9z" fill="currentColor" opacity=".9"/>' },
-  { key:"k5", short:"아인하사드", name:"아인하사드의 문양", color:"#facc15", glow:"rgba(250,204,21,0.32)", cost:COST_MID, bonus:mkEinhasadBonus(),
+  { key:"k5", short:"아인하사드", name:"아인하사드의 문양", img:"assets/einhasad.webp", color:"#facc15", glow:"rgba(250,204,21,0.32)", cost:COST_MID, bonus:mkEinhasadBonus(),
     abs:ABS_STD(["생명 +3"],["대미지 감소 무시 5%"],["치명타 대미지 리덕션 +5"],["공포 내성 +5%"],["스턴 내성 +5%"]),
     glyph:'<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
-  { key:"k6", short:"실렌", name:"문양(실렌)", color:"#f43f5e", glow:"rgba(244,63,94,0.34)", cost:COST_HI, bonus:mkShilenBonus(),
+  { key:"k6", short:"실렌", name:"문양(실렌)", img:"assets/shilen.webp", color:"#f43f5e", glow:"rgba(244,63,94,0.34)", cost:COST_HI, bonus:mkShilenBonus(),
     abs:ABS_STD(["근/원/마 대미지 감소 무시 +2%"],["PVP 대미지 감소 무시 +3%"],["근/원/마 치명타 대미지 +5"],["PVP 대미지 감소 무시 +5%"],["PVP 근/원 회피력 무시 +2"]),
     glyph:'<path d="M15.5 3.5A8.5 8.5 0 1 0 20.5 16a7 7 0 0 1-5-12.5z" fill="currentColor" opacity=".9"/>' }
 ];
@@ -1141,14 +1349,21 @@ let state = {
   fcBase: lsGet("fcBase", "zero"),
   fcChangeCost: lsGet("fcChangeCost", 1),
   soundOn: lsGet("soundOn", true),
-  vol: lsGet("vol", 30),
+  vol: lsGet("vol", 80),
   sure3: false,
   totals: lsGet("totals", { enchantPts:0, probChanges:0, resets:0, keys:0 }),
   syms: SYMBOLS.map(s => Object.assign(defaultSymState(), lsGet("sym_" + s.key, {})))
 };
 
+/* 사운드 개편: 예전 기본값 30%로 저장된 사용자는 한 번만 80%로 올린다 */
+if (!lsGet("volBoosted", false)) {
+  if (Number(state.vol) === 30) state.vol = 80;
+  lsSet("volBoosted", true);
+  lsSet("vol", state.vol);
+}
+
 let isBusy = false;
-let audioCtx = null;
+let audioEngine = null;
 
 function saveMeta() {
   lsSet("cur", state.cur);
@@ -1166,33 +1381,79 @@ function saveSym(idx) {
   lsSet("sym_" + SYMBOLS[idx].key, state.syms[idx]);
 }
 
-/* ===== Audio ===== */
+/* ===== Audio (게인 0.22 → 0.78, 컴프레서로 클리핑 방지) ===== */
+function getAudioEngine() {
+  if (audioEngine) return audioEngine;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    const ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = 1;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 12;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.22;
+    master.connect(comp);
+    comp.connect(ctx.destination);
+    audioEngine = { ctx, master };
+    return audioEngine;
+  } catch { return null; }
+}
+
 function playTone(kind) {
   if (!state.soundOn || state.vol <= 0) return;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
   try {
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const gainVal = (state.vol / 100) * 0.22;
-    const beep = (freq, start, dur, type="sine", volMul=1) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+    const eng = getAudioEngine();
+    if (!eng) return;
+    const ctx = eng.ctx;
+    if (ctx.state === "suspended") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+    const now = ctx.currentTime + 0.004;
+    const gainVal = (state.vol / 100) * 0.78;
+    const beep = (freq, start, dur, type = "sine", volMul = 1, freqEnd = 0) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
       o.type = type;
       o.frequency.setValueAtTime(freq, now + start);
+      if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, now + start + dur);
+      const peak = Math.max(0.0003, gainVal * volMul);
       g.gain.setValueAtTime(0.0001, now + start);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainVal * volMul), now + start + 0.015);
+      g.gain.linearRampToValueAtTime(peak, now + start + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + start); o.stop(now + start + dur + 0.02);
+      o.connect(g); g.connect(eng.master);
+      o.start(now + start); o.stop(now + start + dur + 0.03);
     };
-    if (kind === "d1") { beep(520, 0, 0.14, "triangle", 0.7); }
-    else if (kind === "d2") { beep(587, 0, 0.14, "triangle", 0.85); beep(880, 0.06, 0.22, "sine", 0.9); }
-    else if (kind === "d3") { beep(523, 0, 0.12, "sawtooth", 0.55); beep(784, 0.06, 0.18, "triangle", 0.85); beep(1046, 0.12, 0.32, "sine", 1.0); }
-    else if (kind === "prob") { beep(660, 0, 0.07, "sine", 0.45); beep(760, 0.05, 0.08, "sine", 0.38); }
-    else if (kind === "reset") { beep(340, 0, 0.12, "triangle", 0.6); beep(240, 0.08, 0.18, "triangle", 0.6); }
-    else if (kind === "full") { [523,659,784,1046].forEach((f,i)=>beep(f, i*0.08, 0.32, "triangle", 0.85)); }
+    if (kind === "d1") {
+      beep(392, 0, 0.20, "triangle", 0.62);
+      beep(784, 0, 0.12, "sine", 0.22);
+    } else if (kind === "d2") {
+      beep(523.25, 0, 0.20, "triangle", 0.7);
+      beep(659.25, 0.045, 0.20, "triangle", 0.58);
+      beep(1046.5, 0.09, 0.30, "sine", 0.55);
+    } else if (kind === "d3") {
+      beep(392, 0, 0.24, "sawtooth", 0.26);
+      beep(523.25, 0, 0.20, "triangle", 0.72);
+      beep(659.25, 0.055, 0.20, "triangle", 0.66);
+      beep(783.99, 0.11, 0.24, "triangle", 0.66);
+      beep(1046.5, 0.165, 0.38, "sine", 0.7);
+      beep(1568, 0.23, 0.30, "sine", 0.28);
+    } else if (kind === "prob") {
+      beep(880, 0, 0.075, "sine", 0.5);
+      beep(1174.66, 0.05, 0.11, "sine", 0.45);
+    } else if (kind === "reset") {
+      beep(392, 0, 0.16, "triangle", 0.6, 277.2);
+      beep(246.94, 0.09, 0.24, "triangle", 0.6, 155.6);
+    } else if (kind === "full") {
+      [261.63, 523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => beep(f, i * 0.07, 0.42 + i * 0.03, i < 2 ? "triangle" : "sine", i === 0 ? 0.5 : 0.68));
+      beep(1567.98, 0.46, 0.55, "sine", 0.34);
+    } else if (kind === "tick") {
+      beep(739.99, 0, 0.07, "sine", 0.5);
+    } else if (kind === "on") {
+      beep(659.25, 0, 0.09, "sine", 0.55);
+      beep(880, 0.06, 0.16, "sine", 0.55);
+    }
   } catch {}
 }
 
@@ -1250,27 +1511,54 @@ function spendPoints(amt) {
 }
 
 /* ===== Dial SVG Render ===== */
+let emblemCurKey = null;
+let emblemLayer = 1;
+function setEmblem(m) {
+  if (emblemCurKey === m.key) return;
+  emblemCurKey = m.key;
+  const imgs = [document.getElementById("emblemA"), document.getElementById("emblemB")];
+  const next = imgs[1 - emblemLayer];
+  const cur = imgs[emblemLayer];
+  next.src = m.img;
+  next.classList.add("show");
+  cur.classList.remove("show");
+  emblemLayer = 1 - emblemLayer;
+}
+
 function renderDial() {
   const m = symMeta(), s = symSt();
   const svg = document.getElementById("dialSvg");
-  const cx = 170, cy = 170, rOuter = 136, rInner = 98;
+  const cx = 170, cy = 170, rOuter = 136, rInner = 100;
   let out = `
     <defs>
       <radialGradient id="coreGrad" cx="50%" cy="45%" r="55%">
-        <stop offset="0%" stop-color="${m.color}" stop-opacity="0.45"/>
-        <stop offset="70%" stop-color="${m.color}" stop-opacity="0.12"/>
-        <stop offset="100%" stop-color="#0a0d14" stop-opacity="0.9"/>
+        <stop offset="0%" stop-color="${m.color}" stop-opacity="0.55"/>
+        <stop offset="62%" stop-color="${m.color}" stop-opacity="0.16"/>
+        <stop offset="100%" stop-color="#05080f" stop-opacity="0.95"/>
       </radialGradient>
+      <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${m.color}" stop-opacity="0.34"/>
+        <stop offset="48%" stop-color="${m.color}" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="${m.color}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ringGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f8e2a6"/>
+        <stop offset="48%" stop-color="#b48c45"/>
+        <stop offset="100%" stop-color="#f0d28a"/>
+      </linearGradient>
       <filter id="glowF" x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="3.2" result="b"/>
         <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
     </defs>
-    <circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="rgba(230,190,114,0.16)" stroke-width="1"/>
-    <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
-    <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(230,190,114,0.2)" stroke-width="1" stroke-dasharray="3 4"/>
-    <circle cx="${cx}" cy="${cy}" r="76" fill="url(#coreGrad)" stroke="${m.color}" stroke-opacity="0.45" stroke-width="1.5"/>
-    <g transform="translate(${cx - 28}, ${cy - 44}) scale(2.3)" style="color:${m.color}" filter="url(#glowF)">${m.glyph}</g>
+    <circle cx="${cx}" cy="${cy}" r="168" fill="url(#haloGrad)"/>
+    <circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="rgba(230,190,114,0.2)" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="147" fill="none" stroke="url(#ringGold)" stroke-opacity="0.5" stroke-width="1.2"/>
+    <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"/>
+    <circle cx="${cx}" cy="${cy}" r="${rOuter + 7}" fill="none" stroke="rgba(230,190,114,0.28)" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="${rOuter - 7}" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="${m.color}" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 4"/>
+    <circle cx="${cx}" cy="${cy}" r="84" fill="url(#coreGrad)" stroke="${m.color}" stroke-opacity="0.55" stroke-width="1.6" filter="url(#glowF)"/>
   `;
 
   // 30 nodes around the circle
@@ -1294,6 +1582,8 @@ function renderDial() {
     }
   }
   svg.innerHTML = out;
+  setEmblem(m);
+  document.getElementById("bonusPanel").style.setProperty("--wm", `url("${m.img}")`);
   document.getElementById("dialName").textContent = m.name;
   document.getElementById("dialStep").innerHTML = `${s.step} <small>/ ${MAX_STEP}</small>`;
 }
@@ -1381,7 +1671,7 @@ function renderAll() {
 
   // Topbar
   const ptText = state.unlimited ? "무제한" : fmt(state.points);
-  document.getElementById("topPoints").textContent = ptText;
+  document.getElementById("topPointsVal").textContent = ptText;
   document.getElementById("ptsDisplay").textContent = ptText;
   document.getElementById("btnUnlimited").classList.toggle("active", state.unlimited);
   document.getElementById("btnSpeedTop").textContent = `${state.speed}배`;
@@ -1446,7 +1736,7 @@ function renderAll() {
   document.getElementById("statusTbody").innerHTML = SYMBOLS.map((sym, i) => {
     const st = state.syms[i];
     return `<tr data-idx="${i}" class="${i===state.cur?'cur':''}">
-      <td><span class="sym-dot" style="background:${sym.color}"></span>${sym.short}</td>
+      <td><img class="sym-thumb" src="${sym.img}" alt="" draggable="false">${sym.short}</td>
       <td>${st.step}</td>
       <td>${st.count}/${MAX_ENCHANTS}</td>
       <td>${fmt(st.invest)}</td>
@@ -1472,6 +1762,24 @@ function renderAll() {
 }
 
 /* ===== Visual Effects ===== */
+function spawnSparks(delta) {
+  const wrap = document.getElementById("dialWrap");
+  if (!wrap) return;
+  const n = delta === 3 ? 16 : delta === 2 ? 10 : 5;
+  for (let i = 0; i < n; i++) {
+    const sp = document.createElement("span");
+    sp.className = "spark" + (delta === 3 ? " s3" : "");
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 64 + Math.random() * 62;
+    sp.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+    sp.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+    sp.style.setProperty("--rot", (Math.random() * 180 - 90).toFixed(0) + "deg");
+    sp.style.setProperty("--d", (Math.random() * 0.12).toFixed(2) + "s");
+    wrap.appendChild(sp);
+    setTimeout(() => sp.remove(), 950);
+  }
+}
+
 function triggerFX(delta) {
   const card = document.getElementById("stageCard");
   card.classList.remove("flash-1","flash-2","flash-3");
@@ -1480,6 +1788,7 @@ function triggerFX(delta) {
   const pop = document.getElementById("deltaPop");
   pop.className = `delta-pop d${delta} show`;
   pop.textContent = `+${delta}`;
+  spawnSparks(delta);
   playTone(`d${delta}`);
 }
 
@@ -1843,13 +2152,21 @@ document.getElementById("btnUnlimited").onclick = () => {
   saveMeta(); renderAll();
 };
 
-const toggleSound = () => { state.soundOn = !state.soundOn; saveMeta(); renderAll(); };
+const toggleSound = () => {
+  state.soundOn = !state.soundOn;
+  if (state.soundOn && state.vol <= 0) state.vol = 80;
+  saveMeta(); renderAll();
+  if (state.soundOn) playTone("on");
+};
 document.getElementById("btnSoundTop").onclick = toggleSound;
 document.getElementById("btnSoundToggle").onclick = toggleSound;
+let lastVolTick = 0;
 document.getElementById("volSlider").oninput = (e) => {
   state.vol = Number(e.target.value);
   state.soundOn = state.vol > 0;
   saveMeta(); renderAll();
+  const t = Date.now();
+  if (state.vol > 0 && t - lastVolTick > 140) { lastVolTick = t; playTone("tick"); }
 };
 
 document.getElementById("btnTest30").onclick = () => {
@@ -1890,6 +2207,8 @@ document.getElementById("fcChangeCost").value = state.fcChangeCost;
 
 renderAll();
 runForecast();
+// 문양 전환을 매끄럽게: 나머지 엠블럼 이미지를 미리 불러 둔다
+setTimeout(() => { SYMBOLS.forEach(sym => { const im = new Image(); im.src = sym.img; }); }, 700);
 })();
 </script>
 </body>
