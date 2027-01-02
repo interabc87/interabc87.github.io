@@ -21,6 +21,7 @@
   };
   var KIND_CLASS = { availability: 'cond', review: 'review' };
   var KIND_CHIP = { availability: '출현 조건', review: '과거·검토 자료' };
+  var KIND_RANK = { fixed: 0, window: 0, sequence: 0, availability: 1, interval: 2, review: 4 };
 
   var state = {
     data: null,
@@ -28,7 +29,8 @@
     bosses: [], bossesById: new Map(), bossCountByMap: new Map(),
     cat: 'field', mapId: null, bossId: null,
     scope: 'map', areaFilter: '', timeFilter: 'all', query: '',
-    showOthers: true,
+    showOthers: true, showTimes: true,
+    badges: [], badgeItems: [], badgeLayoutScale: 0, badgeRaf: 0,
     view: { scale: 1, tx: 0, ty: 0 }, minScale: 1, vw: 0, vh: 0,
     selGeos: [], selNo: null,
     anim: null, msgTimer: null, sheetQuery: '', lastTap: null,
@@ -53,6 +55,91 @@
     return out;
   }
   function round1(n) { return Math.round(n * 10) / 10; }
+
+  /* ---------------- 리젠 시간 배지 문구 ---------------- */
+  function dayShort(days) {
+    if (!days) return '';
+    var t = String(days).trim();
+    if (!t || t.indexOf('미기재') !== -1) return '';
+    if (t === '매일') return t;
+    return t.replace(/요일/g, '');
+  }
+  function compTime(disp) {
+    var s = String(disp == null ? '' : disp).trim();
+    var m = s.match(/^(\d{1,2}):00\s*[–\-~]\s*(\d{1,2}):00$/);
+    if (m) return (+m[1]) + '–' + (+m[2]) + '시';
+    if (s.indexOf(' · ') !== -1) {
+      var parts = s.split(' · ');
+      var allHour = true;
+      for (var i = 0; i < parts.length; i++) if (!/^\d{2}:00$/.test(parts[i])) { allHour = false; break; }
+      if (allHour) return parts.map(function (p) { return p.slice(0, 2); }).join('·') + '시';
+    }
+    return s;
+  }
+  /* 보스·구역 → 지도 배지에 넣을 짧은 리젠 시간 문구와 종류 */
+  function badgeFor(boss, area) {
+    var s = boss.schedule || {};
+    var rows = s.rows || [];
+    if (!rows.length) return { text: '시간 미확인', cls: 'k-unknown', rank: 5 };
+    var spec = [], gen = [], i;
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.mapIds && r.mapIds.length) { if (r.mapIds.indexOf(area.mapId) !== -1) spec.push(r); }
+      else gen.push(r);
+    }
+    var use = spec.length ? spec : (gen.length ? gen : rows);
+    var nonrev = [];
+    for (i = 0; i < use.length; i++) if (use[i].kind !== 'review') nonrev.push(use[i]);
+    if (!nonrev.length) return { text: '검토', cls: 'k-review', rank: 4 };
+    nonrev.sort(function (a, b) {
+      var ra = KIND_RANK[a.kind] != null ? KIND_RANK[a.kind] : 3;
+      var rb = KIND_RANK[b.kind] != null ? KIND_RANK[b.kind] : 3;
+      return ra - rb;
+    });
+    var best = nonrev[0];
+    var kind = best.kind || '';
+    var disp = best.display || '';
+    var days = dayShort(best.days);
+    var text = disp, cls = 'k-fixed', rank = 0;
+    if (kind === 'interval') {
+      var mins = [], dispSet = {};
+      for (i = 0; i < nonrev.length; i++) if (nonrev[i].kind === 'interval') { dispSet[nonrev[i].display] = 1; if (nonrev[i].minutes) mins.push(nonrev[i].minutes); }
+      var distinct = Object.keys(dispSet);
+      if (distinct.length > 1) {
+        mins = uniq(mins).sort(function (a, b) { return a - b; });
+        var hh = mins.length > 0;
+        for (i = 0; i < mins.length; i++) if (mins[i] % 60 !== 0) { hh = false; break; }
+        text = hh ? mins.map(function (m) { return m / 60; }).join('·') + '시간' : disp;
+      } else text = disp;
+      cls = 'k-interval'; rank = 2;
+    } else if (kind === 'availability') {
+      text = (days ? days + ' ' : '') + compTime(disp);
+      cls = 'k-cond'; rank = 1;
+    } else if (kind === 'window') {
+      var wins = [];
+      for (i = 0; i < nonrev.length; i++) if (nonrev[i].kind === 'window') wins.push(nonrev[i]);
+      if (wins.length > 1) {
+        var hrs = [], ok = true;
+        for (i = 0; i < wins.length; i++) {
+          var mm = String(wins[i].display || '').match(/^(\d{1,2}):\d\d/);
+          if (mm) hrs.push(+mm[1]); else ok = false;
+        }
+        hrs = uniq(hrs);
+        text = (ok && hrs.length > 1) ? ((days ? days + ' ' : '') + hrs.join('·') + '시') : ((days ? days + ' ' : '') + disp);
+      } else {
+        text = (days && disp.indexOf(days) !== 0) ? days + ' ' + compTime(disp) : disp;
+      }
+      cls = 'k-fixed'; rank = 0;
+    } else if (kind === 'fixed' || kind === 'sequence') {
+      text = (days && disp.indexOf(days) !== 0) ? days + ' ' + compTime(disp) : compTime(disp);
+      cls = 'k-fixed'; rank = 0;
+    } else {
+      text = disp; cls = 'k-fixed'; rank = 0;
+    }
+    if (s.status === 'conflict') { cls += ' conflict'; text += '·차이'; }
+    else if (s.status === 'season') { cls += ' season'; text = '시즌4 ' + text; }
+    return { text: text, cls: cls, rank: rank };
+  }
 
   /* ---------------- 데이터 준비 ---------------- */
   function toPx(map, wx, wy) {
@@ -314,7 +401,7 @@
     var svg = els.overlay;
     if (!map || !svg) return;
     var sel = selectedBoss();
-    var others = [], sels = [], marks = [];
+    var others = [], sels = [], marks = [], bItems = [];
     var geos = [];
     var noMap = new Map();
 
@@ -335,6 +422,7 @@
             others.push('<polygon class="ov-other" points="' + opts + '" data-boss="' + esc(ob.id) + '"><title>' + esc(ob.name + ' · ' + oa.name) + '</title></polygon>' +
               '<polygon class="ov-hit" points="' + opts + '" data-boss="' + esc(ob.id) + '"></polygon>');
           }
+          bItems.push({ boss: ob, area: oa, geo: og, sel: false });
         }
       }
     }
@@ -356,14 +444,254 @@
           '<circle class="mk-halo" r="19"></circle><circle class="mk-badge" r="12.5"></circle>' +
           '<text class="mk-num" y="4.6">' + n + '</text></g></g>');
         geos.push(g);
+        bItems.push({ boss: sel, area: a, geo: g, sel: true, no: n });
       }
     }
 
     svg.innerHTML = '<g>' + others.join('') + '</g><g>' + sels.join('') + '</g><g>' + marks.join('') + '</g>';
     state.selGeos = geos;
     state.selNo = noMap;
+    state.badgeItems = bItems;
+    state.badges = [];
     applyView();
+    renderBadges();
     updateHead();
+  }
+
+  /* ---------------- 리젠 시간 배지 (지도 핀·구역 위 pill) ---------------- */
+  var _twCache = {};
+
+  function measureBadgeText(text, fs) {
+    var key = fs + '|' + text;
+    if (_twCache[key] != null) return _twCache[key];
+    var svg = els.overlay;
+    if (!svg) return text.length * 9;
+    var meas = svg.querySelector('.tb-measure');
+    if (!meas) {
+      var holder = document.createElementNS(SVG_NS, 'g');
+      holder.setAttribute('class', 'inv tb-measure-wrap');
+      meas = document.createElementNS(SVG_NS, 'text');
+      meas.setAttribute('class', 'tb-tx tb-measure');
+      holder.appendChild(meas);
+      svg.appendChild(holder);
+    }
+    meas.style.fontSize = fs + 'px';
+    meas.textContent = text;
+    var w = 0;
+    try { w = meas.getComputedTextLength(); } catch (e) { w = 0; }
+    if (!w || !isFinite(w)) w = text.length * 9;
+    _twCache[key] = w;
+    return w;
+  }
+
+  function renderBadges() {
+    var svg = els.overlay;
+    if (!svg) { state.badges = []; return; }
+    var old = svg.querySelector('.badges');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    state.badges = [];
+    var items = state.badgeItems || [];
+    if (!state.showTimes || !items.length) return;
+    var g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'badges');
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var bi = badgeFor(it.boss, it.area);
+      it.text = bi.text; it.cls = bi.cls; it.rank = bi.rank;
+      var gg = it.geo;
+      html += '<g class="tbadge ' + bi.cls + (it.sel ? ' sel' : '') + '" data-bi="' + i + '" data-boss="' + esc(it.boss.id) + '" transform="translate(' + round1(gg.cx) + ' ' + round1(gg.cy) + ')">' +
+        '<g class="inv"><g class="tb-o">' +
+        '<rect class="tb-ring"></rect>' +
+        '<rect class="tb-bg"></rect>' +
+        '<circle class="tb-dot" r="3"></circle>' +
+        '<text class="tb-tx">' + esc(it.text) + '</text>' +
+        '<title>' + esc(it.boss.name + (it.sel ? ' ' + it.no + '번' : '') + ' · ' + it.area.name + ' · ' + it.text) + '</title>' +
+        '</g></g></g>';
+    }
+    g.innerHTML = html;
+    svg.appendChild(g);
+    var nodes = g.querySelectorAll('.tbadge');
+    for (var j = 0; j < nodes.length && j < items.length; j++) {
+      var item = items[j], node = nodes[j];
+      item.el = node;
+      item.o = node.querySelector('.tb-o');
+      item.tx = node.querySelector('.tb-tx');
+      item.bg = node.querySelector('.tb-bg');
+      item.ring = node.querySelector('.tb-ring');
+      item.dot = node.querySelector('.tb-dot');
+      var geo = item.geo;
+      if (geo.isPoint) {
+        var rr = item.sel ? 14 : 7;
+        item.mb = [geo.cx - rr, geo.cy - rr, geo.cx + rr, geo.cy + rr];
+      } else {
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (var q = 0; q < geo.pts.length; q++) {
+          var p = geo.pts[q];
+          if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0];
+          if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
+        }
+        item.mb = [x0, y0, x1, y1];
+      }
+      item.gx = geo.cx; item.gy = geo.cy;
+      item.ord = j;
+      state.badges.push(item);
+    }
+    layoutBadges();
+  }
+
+  function rectHit(r, p) { return r[2] > p[0] && r[0] < p[2] && r[3] > p[1] && r[1] < p[3]; }
+
+  /* 화면(px) 기준으로 배지 크기를 고정하고, 겹치는 배지는 위·아래·좌·우로 밀거나 숨긴다.
+     같은 문구의 가까운 마커들은 하나로 묶어 "×N" 으로 표시한다. */
+  function layoutBadges() {
+    var items = state.badges;
+    if (!items || !items.length) return;
+    var s = state.view.scale || 1;
+    state.badgeLayoutScale = s;
+    state.badgeLayoutTx = state.view.tx;
+    state.badgeLayoutTy = state.view.ty;
+    var compact = state.vw > 0 && state.vw < 560;
+    var CLUSTER_R = compact ? 38 : 46, GAP = 3;
+    var vL = -state.view.tx, vR = vL + state.vw, vT = -state.view.ty, vB = vT + state.vh;
+    var doClamp = state.vw > 0 && state.vh > 0;
+    var i, it;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      it._sx = it.gx * s; it._sy = it.gy * s;
+      it._mb = [it.mb[0] * s, it.mb[1] * s, it.mb[2] * s, it.mb[3] * s];
+    }
+    var units = [], clByText = {};
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (it.sel) {
+        units.push({ members: [it], rep: it, sel: true, text: it.text, rank: -1, ord: it.ord });
+        continue;
+      }
+      var arr = clByText[it.text] || (clByText[it.text] = []);
+      var u = null;
+      for (var k = 0; k < arr.length; k++) {
+        var c = arr[k];
+        if (Math.hypot(c._cx - it._sx, c._cy - it._sy) <= CLUSTER_R && c.members.length < 24) { u = c; break; }
+      }
+      if (!u) {
+        u = { members: [it], rep: it, sel: false, text: it.text, rank: it.rank, ord: it.ord, _sumx: it._sx, _sumy: it._sy, _cx: it._sx, _cy: it._sy };
+        arr.push(u); units.push(u);
+      } else {
+        u.members.push(it);
+        u._sumx += it._sx; u._sumy += it._sy;
+        u._cx = u._sumx / u.members.length; u._cy = u._sumy / u.members.length;
+      }
+    }
+    // 보여 줄 우선순위: 선택 보스 → 종류(정해진 시각 > 조건 > 간격 > 검토 > 미확인)
+    units.sort(function (a, b) {
+      if (a.sel !== b.sel) return a.sel ? -1 : 1;
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return a.ord - b.ord;
+    });
+    // 다른 마커(점·선택 원)를 가리지 않도록 작은 금지 영역
+    var keeps = [];
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (it.sel || it.geo.isPoint) {
+        var hh = it.sel ? 13 : 6.5;
+        keeps.push({ it: it, r: [it._sx - hh, it._sy - hh, it._sx + hh, it._sy + hh] });
+      }
+    }
+    var placed = [];
+    for (var ui = 0; ui < units.length; ui++) {
+      var un = units[ui];
+      var n = un.members.length;
+      var label = n > 1 ? un.text + ' ×' + n : un.text;
+      var big = un.sel;
+      var fs = big ? (compact ? 11.5 : 13.5) : (compact ? 10.5 : 12.5);
+      var bh = big ? (compact ? 21 : 25) : (compact ? 19 : 22);
+      var padL = big ? (compact ? 8 : 10) : (compact ? 6 : 8);
+      var padR = big ? (compact ? 9 : 11) : (compact ? 7 : 9);
+      var dotGap = compact ? 4 : 5;
+      var tw = measureBadgeText(label, fs);
+      var bw = padL + 6 + dotGap + tw + padR;
+      un.w = bw; un.h = bh; un.label = label;
+      var box;
+      if (big) box = un.rep._mb;
+      else if (n > 1) box = [un._cx - 3, un._cy - 3, un._cx + 3, un._cy + 3];
+      else box = un.rep._mb;
+      var ax = (box[0] + box[2]) / 2, ay = (box[1] + box[3]) / 2;
+      if (doClamp && (ax < vL - 1 || ax > vR + 1 || ay < vT - 1 || ay > vB + 1)) {
+        for (var hv = 0; hv < un.members.length; hv++) un.members[hv].el.style.display = 'none';
+        continue;
+      }
+      var top = box[1], bot = box[3], lf = box[0], rt = box[2];
+      var step = bh + 3;
+      var cands = [
+        [ax, top - 4 - bh / 2],
+        [ax, bot + 4 + bh / 2],
+        [rt + 5 + bw / 2, ay],
+        [lf - 5 - bw / 2, ay],
+        [ax, top - 4 - bh / 2 - step],
+        [ax, bot + 4 + bh / 2 + step],
+        [ax, top - 4 - bh / 2 - step * 2],
+        [ax, bot + 4 + bh / 2 + step * 2],
+        [rt + 5 + bw / 2, top - 4 - bh / 2],
+        [lf - 5 - bw / 2, top - 4 - bh / 2],
+        [ax, top - 4 - bh / 2 - step * 3]
+      ];
+      var chosen = null;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cc = cands[ci];
+        var cxx = cc[0], cyy = cc[1];
+        if (doClamp) {
+          var minx = vL + 4 + bw / 2, maxx = vR - 4 - bw / 2;
+          if (minx <= maxx) cxx = Math.min(maxx, Math.max(minx, cxx));
+          var miny = vT + 2 + bh / 2, maxy = vB - 2 - bh / 2;
+          if (miny <= maxy) cyy = Math.min(maxy, Math.max(miny, cyy));
+        }
+        var rect = [cxx - bw / 2, cyy - bh / 2, cxx + bw / 2, cyy + bh / 2];
+        var hit = false;
+        for (var pi = 0; pi < placed.length; pi++) if (rectHit(rect, placed[pi])) { hit = true; break; }
+        if (!hit) {
+          for (var kk = 0; kk < keeps.length; kk++) {
+            var ko = keeps[kk];
+            if (un.members.indexOf(ko.it) !== -1) continue;
+            if (rectHit(rect, ko.r)) { hit = true; break; }
+          }
+        }
+        if (!hit) { chosen = [cxx, cyy]; break; }
+      }
+      if (!chosen) {
+        if (big) chosen = cands[0];
+        else {
+          for (var h = 0; h < un.members.length; h++) un.members[h].el.style.display = 'none';
+          continue;
+        }
+      }
+      placed.push([chosen[0] - bw / 2 - GAP, chosen[1] - bh / 2 - GAP, chosen[0] + bw / 2 + GAP, chosen[1] + bh / 2 + GAP]);
+      var rep = un.rep;
+      for (var m = 0; m < un.members.length; m++) {
+        un.members[m].el.style.display = (un.members[m] === rep) ? '' : 'none';
+      }
+      rep.el.style.display = '';
+      rep.tx.textContent = label;
+      rep.bg.setAttribute('x', round1(-bw / 2)); rep.bg.setAttribute('y', round1(-bh / 2));
+      rep.bg.setAttribute('width', round1(bw)); rep.bg.setAttribute('height', bh);
+      rep.bg.setAttribute('rx', bh / 2);
+      rep.ring.setAttribute('x', round1(-bw / 2 - 3.5)); rep.ring.setAttribute('y', round1(-bh / 2 - 3.5));
+      rep.ring.setAttribute('width', round1(bw + 7)); rep.ring.setAttribute('height', bh + 7);
+      rep.ring.setAttribute('rx', bh / 2 + 3.5);
+      rep.dot.setAttribute('cx', round1(-bw / 2 + padL + 3)); rep.dot.setAttribute('cy', 0);
+      rep.dot.setAttribute('r', compact ? 2.6 : 3);
+      rep.tx.style.fontSize = fs + 'px';
+      rep.tx.setAttribute('x', round1(-bw / 2 + padL + 6 + dotGap)); rep.tx.setAttribute('y', round1(fs * 0.36));
+      rep.o.setAttribute('transform', 'translate(' + round1(chosen[0] - rep._sx) + ' ' + round1(chosen[1] - rep._sy) + ')');
+    }
+  }
+
+  function scheduleBadgeLayout() {
+    if (state.badgeRaf) return;
+    state.badgeRaf = requestAnimationFrame(function () {
+      state.badgeRaf = 0;
+      layoutBadges();
+    });
   }
 
   /* ---------------- 보기(팬·줌) ---------------- */
@@ -395,6 +723,7 @@
     els.world.style.transform = 'translate(' + v.tx + 'px, ' + v.ty + 'px) scale(' + v.scale + ')';
     if (els.overlay) els.overlay.style.setProperty('--inv', String(1 / v.scale));
     if (state.minScale > 0) els.zoomVal.textContent = '×' + (v.scale / state.minScale).toFixed(1);
+    if (state.badges && state.badges.length && (!state.badgeLayoutScale || Math.abs(v.scale - state.badgeLayoutScale) > state.badgeLayoutScale * 0.003 || Math.abs(v.tx - state.badgeLayoutTx) > 1.5 || Math.abs(v.ty - state.badgeLayoutTy) > 1.5)) scheduleBadgeLayout();
   }
 
   function cancelAnim() {
@@ -917,6 +1246,9 @@
     els.zoomVal = $('#zoomVal');
     els.btnFit = $('#btnFit');
     els.btnSel = $('#btnSel');
+    els.btnTimes = $('#btnTimes');
+    els.btnTimesTx = $('#btnTimesTx');
+    els.mapLegend = $('#mapLegend');
     els.chkOthers = $('#chkOthers');
     els.detail = $('#detail');
     els.noticeBox = $('#noticeBox');
@@ -990,6 +1322,15 @@
       buildOverlay();
     });
 
+    els.btnTimes.addEventListener('click', function () {
+      state.showTimes = !state.showTimes;
+      els.btnTimes.classList.toggle('on', state.showTimes);
+      els.btnTimes.setAttribute('aria-pressed', state.showTimes ? 'true' : 'false');
+      els.btnTimesTx.textContent = state.showTimes ? '리젠 시간 ON' : '리젠 시간 OFF';
+      if (els.mapLegend) els.mapLegend.classList.toggle('times-off', !state.showTimes);
+      buildOverlay();
+    });
+
     els.detail.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-area]') : null;
       if (btn) onAreaClick(btn.getAttribute('data-area'));
@@ -1029,6 +1370,9 @@
       .then(function (data) {
         state.data = data;
         prepData(data);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { if (state.badges && state.badges.length) layoutBadges(); });
+        }
 
         els.dataNote.textContent = data.note || '';
         els.dataAsOf.textContent = data.asOf || '–';
